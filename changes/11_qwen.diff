@@ -1,0 +1,75 @@
+--- published/11_qwen.cpp
++++ patched/11_qwen.cpp
+@@ -148,7 +148,8 @@
+ 
+     // ---------- 寻路场 ----------
+     struct Field {
+-        std::vector<int> f;
++        mutable std::vector<int> f;
++        i64 fieldTick=0;
+         int gx = -1, gy = -1;
+         bool ok = false;
+     };
+@@ -156,13 +157,14 @@
+         const GameInfo& gi = info();
+         F.gx = cell_index(tx); F.gy = cell_index(ty);
+         if (!gi.M().inside(F.gx, F.gy)) { F.ok = false; return; }
+-        F.f = grid_dist(gi, F.gx, F.gy, t);
++        F.f.clear(); F.fieldTick=t;
+         F.ok = true;
+     }
+     bool field_dir(const Field& F, i64 x, i64 y, i64& dx, i64& dy) const {
+         if (!F.ok) { dx = F.gx >= 0 ? cell_center(F.gx) - x : 0; dy = F.gy >= 0 ? cell_center(F.gy) - y : 0; return dx || dy; }
+         const int cx = cell_index(x), cy = cell_index(y);
+         if (!info().M().inside(cx, cy)) { dx = cell_center(F.gx) - x; dy = cell_center(F.gy) - y; return true; }
++        if (F.f.empty()) F.f=grid_dist(info(), F.gx, F.gy, F.fieldTick);
+         const int cur = F.f[size_t(cy) * nx + cx];
+         int best = cur < 0 ? 1000000 : cur;
+         int bx = -1, by = -1;
+@@ -586,6 +588,7 @@
+         i64 deathT = -1, threatSum = 0, stunSteps = 0, stillSteps = 0;
+         i64 minDartD = 1000000;
+         for (int s = 0; s < H; ++s) {
++            if (league::expired()) return -(1LL<<60);
+             Action acts[MAXP];
+             for (int k = 0; k < g.n; ++k) {
+                 if (!g.p[k].alive) continue;
+@@ -824,7 +827,7 @@
+     Action decide(const Obs& o) {
+         const GameInfo& gi = info();
+         if (!inited) init(gi);
+-        const i64 cpu0 = thread_cpu_100ns();
++
+         hp[o.t % RING] = o.me();
+         hd[o.t % RING] = o.my_dart();
+         // 更新目击
+@@ -888,9 +891,11 @@
+         auto eval = [&](const Action& a) -> i64 {
+             Game gg = g;
+             i64 s = rollout(gg, a, cx.horizon);
++            if (s==-(1LL<<60)) return s;
+             if (have1) {
+                 Game gh = g1;
+                 i64 sh = rollout(gh, a, cx.horizon);
++                if (sh==-(1LL<<60)) return sh;
+                 s = (cf.mode == M_DUEL) ? (s + sh) / 2 : (2 * s + sh) / 3;  // 1v1 假想世界即真实对手的可能出手，权重更高
+             }
+             if (a.mx * prev.mx + a.my * prev.my > 0) s += 15;  // 移动一致性，抑制抖动
+@@ -899,15 +904,11 @@
+         Action base = my_policy(g);
+         i64 bestScore = eval(base) + 3;
+         Action best = base;
+-        const i64 budget = cf.mode == M_DUEL ? 58000 : 52000;  // 5.8ms / 5.2ms
+-        auto cpu_now = [&]() { return thread_cpu_100ns(); };
+         for (int i = 0; i < nc; ++i) {
+-            if (i % 3 == 0) {
+-                i64 now = cpu_now();
+-                if (cpu0 >= 0 && now >= 0 && now - cpu0 >= budget) break;
+-            }
++            if (league::expired(4300)) break;
+             const Action& a = cands[i].a;
+             i64 s = eval(a);
++            if (s==-(1LL<<60)) break;
+             i64 h = a.mx * 31 + a.my * 17 + a.act * 101 + a.ax * 7 + a.ay * 3 + o.seat * 13;
+             s += (h % 13 + 13) % 13 - 6;  // 与动作内容绑定的平局微扰（跨步一致）
+             if (s > bestScore) { bestScore = s; best = a; }

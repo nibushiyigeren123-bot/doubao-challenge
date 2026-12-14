@@ -1,0 +1,155 @@
+--- published/12_astra.cpp
++++ patched/12_astra.cpp
+@@ -507,7 +507,7 @@
+             Vec start=gi->spx[k]>=0?vec(gi->spx[k],gi->spy[k]):orient(vec(base.width()-4200,base.height()/2));
+             last[k].x=ir(start.x); last[k].y=ir(start.y); lastSeen[k]=0; spawnGuess[k]=start;
+         }
+-        threats.reserve(140);
++        threats.reserve(140+10*n); rushes.reserve(12*n);
+     }
+     void makeTerrain(int f) {
+         Terrain& z=terrain[f];
+@@ -2167,7 +2167,7 @@
+             }
+         }
+     }
+-    Shot aimShot(Vec origin) const {
++    Shot aimShot(Vec origin,int deadline=3100) const {
+         Shot result;
+         for(int k=0;k<n;++k) {
+             const Person& e=people[k];
+@@ -2204,6 +2204,7 @@
+                 add(at);
+             }
+             for(int i=0;i<count;++i) {
++                if(league::expired(deadline)) return result;
+                 Vec aim=dirs[i],end=origin+aim*double(c->range);
+                 i64 hx,hy;
+                 double cutoff=c->range;
+@@ -2639,6 +2640,7 @@
+         if(regicide) value+=32.*defeated[enemyKing][HORIZON];
+         double speculative=0;
+         array<double,MAXP> maxKnown{},meanKnown{},blockReward{};
++        if(league::expired()) return -1e20;
+         for(const Threat& h:threats) {
+             double worst=0;
+             for(int j=0;j<HORIZON;++j) {
+@@ -2698,6 +2700,7 @@
+         for(int k=0;k<n;++k) value+=blockReward[k]-0.48*maxKnown[k]-0.52*meanKnown[k];
+         value-=speculative;
+         array<double,MAXP> rushRisk{};
++        if(league::expired()) return -1e20;
+         for(const Rush& x:rushes) {
+             Vec d=path.p[x.time+1]-x.center;
+             if(d.sq()>(c->slash_reach+450)*(c->slash_reach+450)) continue;
+@@ -2925,7 +2928,7 @@
+             Game world=duelWorld(style==0?0:style==1?2:8);
+             array<double,6> trial{};
+             for(int i=0;i<count;++i) {
+-                if(steady_clock::now()-started>microseconds(6650)) return;
++                if(league::expired()) return;
+                 trial[i]=duelResult(world,choices[i],style);
+             }
+             double top=-1e30;
+@@ -2993,8 +2996,12 @@
+             history[now%HIST].action=result; return result;
+         }
+         const auto started=std::chrono::steady_clock::now();
+-        const i64 cpuStart=thread_cpu_100ns();
++        auto outOfTime=[&]() {
++            result.mx=ir(previousMove.x*1000); result.my=ir(previousMove.y*1000);
++            history[now%HIST].action=result; return result;
++        };
+         trackPeople();
++        if(league::expired(3950)) return outOfTime();
+         if(!newLife) contactObservation();
+         valueOpponents();
+         localEnemies=0; localFriends=0;
+@@ -3008,14 +3015,14 @@
+         for(int k=0;k<n;++k) if(k!=seat) {
+             bool multi=people[k].active && (obs->d[k].st==D_BACK || obs->d[k].st==D_CALL || obs->d[k].st==D_RISE
+                 || (obs->d[k].st==D_OUT && obs->d[k].left<4000));
+-            if(multi) {
++            if(multi && !league::expired(1900)) {
+                 knownDart(k,0,0.37); knownDart(k,1,0.20); knownDart(k,2,0.16);
+                 knownDart(k,3,0.095); knownDart(k,4,0.095); knownDart(k,5,0.08);
+             } else knownDart(k,0,1);
+         }
+         primaryFlights(); resolveTraffic();
+         for(int k=0;k<n;++k) if(k!=seat && people[k].active) {
+-            imagined(k); prepareRush(k); crossfire(k); predictFriendlySwing(k);
++            if(!league::expired(2150)) imagined(k); prepareRush(k); crossfire(k); predictFriendlySwing(k);
+         }
+         traceKingDanger(); traceSupport();
+         recovery=1;
+@@ -3028,7 +3035,9 @@
+             }
+             if(pit(item,now+3)) recovery*=0.62;
+         }
++        if(league::expired(3950)) return outOfTime();
+         updateStrategy();
++        if(league::expired(4250)) return outOfTime();
+         pressure=0;
+         if(focus>=0 && o.my_dart().st==D_HAND) {
+             const Person& target=people[focus];
+@@ -3045,27 +3054,23 @@
+                 i64 speed=j<c->throw_pre ? 0 : imax(c->dart_vmin,c->dart_v-(j-c->throw_pre)*c->dart_dec);
+                 flight[j+1]=std::min(double(c->range),flight[j]+speed);
+             }
+-            for(int k=0;k<n;++k) if(people[k].active && people[k].enemy && people[k].dist<c->range+3500) prepareEvasion(k);
++            bool readyToAim=true;
++            for(int k=0;k<n;++k) if(people[k].active && people[k].enemy && people[k].dist<c->range+3500) {
++                if(league::expired(2850)) { readyToAim=false; break; }
++                prepareEvasion(k);
++            }
+             Vec origin=here+vel(o.me())*(c->throw_move*0.01*c->throw_pre);
+-            shot=aimShot(origin); interceptions=interceptDirections(origin);
++            if(readyToAim) shot=aimShot(origin); interceptions=interceptDirections(origin);
+         }
+         array<Route,5> beam{};
+         array<Route,6> duelChoices{};
+         int nearby=0; bool visible=true;
+         for(int k=0;k<n;++k) if(people[k].active) {++nearby; visible=visible&&bool(o.p[k].vis);}
+         bool duelWindow=exactDuels && (c->mode==M_KING || c->mode==M_ELIM) && nearest<7900 && nearby<=3 && visible;
+-        int evaluated=0;
+         bool budgetSpent=false;
+         auto consider=[&](Vec move,int action=A_NONE,Vec aim=Vec{},int follow=-1,int parry=-1,int turn=-1,Vec after=Vec{},bool intercept=false) {
+             if(budgetSpent) return;
+-            if(++evaluated%5==0) {
+-                auto elapsed=std::chrono::steady_clock::now()-started;
+-                i64 used=cpuStart>=0?thread_cpu_100ns()-cpuStart:0;
+-                if(elapsed>=std::chrono::microseconds(5750) ||
+-                   (used>=53000 && elapsed>=std::chrono::microseconds(3600))) {
+-                    budgetSpent=true; return;
+-                }
+-            }
++            if(league::expired()) { budgetSpent=true; return; }
+             Route r{move,aim,action};
+             r.follow=follow; r.parry=parry; r.turn=turn; r.after=after; r.intercept=intercept;
+             r.value=evaluate(r,shot);
+@@ -3177,7 +3182,7 @@
+                     }
+                 }
+         }
+-        for(size_t i=0;i<dirs.size();++i) {
++        for(size_t i=0;i<dirs.size() && !budgetSpent;++i) {
+             Vec d=dirs[i];
+             if(canMove || !i || (cancel && i%2==0)) consider(d);
+             if(free && focus>=0 && nearest<(armed?4700:3200) && detail && i) {
+@@ -3240,13 +3245,13 @@
+         if(now+c->dash_pre==lastFloor && free && !o.me().cd && bestDash.action==A_DASH) best=bestDash;
+         lastKick(best);
+         if(best.action==A_THROW && !best.intercept && !budgetSpent &&
+-           std::chrono::steady_clock::now()-started<std::chrono::microseconds(3900) &&
+-           (cpuStart<0 || thread_cpu_100ns()-cpuStart<45000)) {
++           !league::expired(3900)) {
+             Vec release=routePath(best).p[c->throw_pre];
+-            Shot corrected=aimShot(release);
++            Shot corrected=aimShot(release,4600);
+             if(corrected.target>=0) { best.aim=corrected.dir; shot=corrected; }
+         }
+         if(best.action==A_THROW && !best.intercept && !shot.spawn) recordThrow(shot.target);
++        if(best.value<-1e19) return outOfTime();
+         if(best.action!=A_RECALL) { result.mx=ir(best.move.x*1000); result.my=ir(best.move.y*1000); }
+         result.ax=ir(best.aim.x*1000); result.ay=ir(best.aim.y*1000); result.act=best.action;
+         result.msg=message(o.me(),best.action);

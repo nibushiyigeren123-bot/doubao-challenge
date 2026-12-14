@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<title>回旋镖 · 克隆挑战</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<svg hidden xmlns="http://www.w3.org/2000/svg">
+  <symbol id="left" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></symbol>
+  <symbol id="return" viewBox="0 0 24 24"><path d="M4 5v6h6M4.4 11a8.2 8.2 0 1 1 2.3 7"/></symbol>
+  <symbol id="stepL" viewBox="0 0 24 24"><path d="M5 5v14m13-14L9 12l9 7Z"/></symbol>
+  <symbol id="stepR" viewBox="0 0 24 24"><path d="M19 5v14M6 5l9 7-9 7Z"/></symbol>
+  <symbol id="up" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M4 15v5h16v-5"/></symbol>
+  <symbol id="playIcon" viewBox="0 0 24 24"><path fill="currentColor" d="M6 4v16l14-8Z"/></symbol>
+  <symbol id="pauseIcon" viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14M16 5v14"/></symbol>
+  <symbol id="target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 1v5m0 12v5M1 12h5m12 0h5"/></symbol>
+  <symbol id="layer" viewBox="0 0 24 24"><path d="m2 8 10-5 10 5-10 5Zm0 5 10 5 10-5M2 18l10 5 10-5"/></symbol>
+</svg>
+<header>
+  <div class="brand"><svg viewBox="0 0 44 44" fill="currentColor"><path d="M1 23 31 3q5-2 6 3L26 39l-5-15Z"/><path d="M13 31l5-4 3 10Z" fill="#fff"/></svg><h1>克隆挑战</h1><span>回旋镖复盘</span></div>
+  <nav aria-label="场次切换">
+    <button id="prev" title="上一场"><svg><use href="#left"/></svg></button>
+    <div class="select"><select id="matches" aria-label="选择场次"></select></div>
+    <button id="next" title="下一场"><svg><use href="#right"/></svg></button>
+  </nav>
+  <button id="load" title="选择本地 DART-REPLAY 2 回放，支持多选"><svg><use href="#up"/></svg>导入回放</button>
+  <button id="help" title="图例与快捷键" aria-label="图例与快捷键">?</button>
+  <input id="files" type="file" accept=".txt,.replay,text/plain" multiple hidden>
+</header>
+<main>
+  <section class="field">
+    <div class="hud">
+      <div><svg><use href="#target"/></svg><b id="map"></b><span id="seed"></span><span id="seat"></span></div>
+      <div id="collapse"><svg><use href="#layer"/></svg><span id="wave"></span></div>
+    </div>
+    <div id="stage">
+      <canvas id="arena" aria-label="全局观战。薄荷色为主角，珊瑚红为克隆队。单击播放或暂停。"></canvas>
+      <div id="hint" role="status" hidden></div>
+      <div id="final" hidden></div>
+    </div>
+  </section>
+  <section class="transport" aria-label="播放控制">
+    <div class="bar">
+      <canvas id="progress"></canvas>
+      <input type="range" id="scrub" min="0" max="1" value="0" step="1" aria-label="调整进度">
+    </div>
+    <div class="controls">
+      <button id="play" title="播放或暂停（空格）"><svg><use href="#playIcon"/></svg></button>
+      <button id="restart" title="回到开局（Home）"><svg><use href="#return"/></svg></button>
+      <button id="back" title="上一步（←）"><svg><use href="#stepL"/></svg></button>
+      <button id="forward" title="下一步（→）"><svg><use href="#stepR"/></svg></button>
+      <div class="clock"><b id="elapsed">0.00</b> / <span id="duration">0.00</span> s</div>
+      <span class="step" id="step"></span>
+      <span id="status"></span>
+      <div class="select speed"><select id="speed" aria-label="播放速度">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option>
+        <option value="1" selected>1×</option><option value="1.5">1.5×</option>
+        <option value="2">2×</option><option value="4">4×</option>
+      </select></div>
+    </div>
+  </section>
+  <aside>
+    <section class="score">
+      <div class="duel">
+        <div><span class="team mint"><i></i><b id="solo"></b><small>主角</small></span><strong class="mint" id="one">1</strong></div>
+        <div class="vs">VS</div>
+        <div><span class="team red"><small>对手</small><b id="clones"></b><i></i></span><strong class="red" id="alive">—</strong></div>
+      </div>
+      <div class="caption"><b>对手存活</b><span id="remaining"></span></div>
+      <canvas id="chart" aria-label="对手存活人数变化，点击跳转时间"></canvas>
+      <div class="numbers">
+        <div><span>主角击杀</span><b id="kills" class="mint">0</b></div>
+        <div><span>对方友伤</span><b id="friendly" class="amber">0</b></div>
+        <div title="无人获得击杀的落坑，包括塌陷和自己走进坑中"><span id="otherLabel">无归属跌落</span><b id="falls">0</b></div>
+      </div>
+    </section>
+    <button id="faults" title="点击查看整场故障详情。故障按裁判 F 记录条数统计，含收尾故障。">
+      <span>全场故障<small>含超时</small></span>
+      <span>主角 <b id="soloErr">0</b></span>
+      <span>对手 <b id="foeErr">0</b></span>
+      <svg><use href="#right"/></svg>
+    </button>
+    <div class="log">
+      <div class="tabs" role="group" aria-label="事件筛选">
+        <button data-category="death" aria-pressed="true">出局</button>
+        <button data-category="action" aria-pressed="false">主角动作</button>
+        <button data-category="fault" aria-pressed="false">故障</button>
+        <small>点击定位</small>
+      </div>
+      <div id="events"></div>
+    </div>
+    <footer><span id="index"></span><span id="digest" title="裁判 END 指纹"></span></footer>
+  </aside>
+</main>
+<div id="drop" hidden>松开以添加本地回放</div>
+<dialog id="guide" aria-labelledby="helpTitle">
+  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <h2 id="helpTitle">看懂这场回放</h2>
+  <strong id="matchName"></strong>
+  <p><b class="mint">主角</b>有双环和方向标，<b class="red">克隆队</b>用红色圆点表示。箭头显示朝向，旋转的弯镖会留下轨迹。条纹地块即将塌陷。</p>
+  <p>右侧曲线记录整局对手人数。下方三项统计截至当前的出局归因。被踢下坑算踢人者的击杀，塌陷等无人获得击杀的跌落单列。</p>
+  <p>进度条上方的<span class="mint">青色三角</span>表示主角击杀，<span class="red">红色三角</span>表示主角出局，下方的<span class="amber">橙色刻线</span>表示裁判记录的故障。点击曲线或事件跳转。</p>
+  <p>按空格播放或暂停，左右方向键逐步查看，按住 Shift 再按方向键可跳一秒。Home 回到开局，End 查看终局。</p>
+  <p>每秒 20 步。这里显示全场真实状态。可多选或拖入本地 DART-REPLAY 2 歼灭回放，关闭页面后导入的场次会清除。</p>
+</dialog>
+<script>
+"use strict";
+const games = /* GAMES */;
+/* JAVASCRIPT */
+</script>
+</body>
+</html>

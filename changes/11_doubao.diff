@@ -1,0 +1,10 @@
+--- published/11_doubao.cpp
++++ patched/11_doubao.cpp
+@@ -602,6 +602,7 @@
+ 
+         i64 bestScore = -(1LL << 50); Action best = cands[0];
+         for (const Action& c : cands) {
++            if (&c != &cands.front() && league::expired(4300)) break;
+             const i64 sc = eval_evade(g, c, H, tgt);
+             if (sc > bestScore) { bestScore = sc; best = c; }
+         }

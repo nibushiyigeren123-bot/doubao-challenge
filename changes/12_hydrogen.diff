@@ -1,0 +1,46 @@
+--- published/12_hydrogen.cpp
++++ patched/12_hydrogen.cpp
+@@ -2427,6 +2427,7 @@
+         i64 near_dart_pen = 0;
+ 
+         for (int s = 0; s < H; ++s) {
++            if (::league::expired()) return std::numeric_limits<i64>::min();
+             if (g.over || !g.p[seat].alive) break;
+             const int ph = mk.phase_for_t(g.cf, g.M(), g.t);
+             if (g.live_fallen != ph) {
+@@ -2975,15 +2976,18 @@
+         first_pass.reserve(cands.size());
+ 
+         for (size_t idx = 0; idx < cands.size(); ++idx) {
+-            if (idx >= 4 && elapsed_us() >= eff_budget_us) break;
++            if (::league::expired() || elapsed_us() >= eff_budget_us) break;
+             const Cand& c = cands[idx];
+             const i64 s1 = rollout_candidate(gi, ctx, g_now, c, H, 1, ghosts);
++            if (s1 == std::numeric_limits<i64>::min()) break;
+             i64 tot = s1;
+             if (use_two_models && s1 > -5000000LL) {
+                 const i64 s2 = rollout_candidate(gi, ctx, g_now, c, H, 2, ghosts);
++                if (s2 == std::numeric_limits<i64>::min()) break;
+                 tot = (s1 * 2 + s2 * 2 + imin(s1, s2)) / 5;
+                 if (c.tag == 1 && s2 > 200000LL) {
+                     const i64 s3 = rollout_candidate(gi, ctx, g_now, c, H, 3, ghosts);
++                    if (s3 == std::numeric_limits<i64>::min()) break;
+                     if (s3 > 200000LL) tot += imin(s3 / 5, 1200000LL);
+                 }
+             }
+@@ -3027,13 +3031,14 @@
+                 Action ref_best = best;
+                 size_t done_ref = 0;
+                 for (size_t j = 0; j < n_refine; ++j) {
+-                    if (j >= 2 && elapsed_us() >= eff_budget_us) break;
++                    if (::league::expired() || elapsed_us() >= eff_budget_us) break;
+                     const ScoredCand& sc = first_pass[j];
+                     const Cand& c = cands[sc.idx];
+                     const i64 bias = sc.tot - sc.s1;
+                     i64 tot = sc.tot;
+                     if (sc.s1 > -5000000LL) {
+                         const i64 s2 = rollout_candidate(gi, ctx, g_now, c, H, 2, ghosts, full_m2);
++                        if (s2 == std::numeric_limits<i64>::min()) break;
+                         tot = (sc.s1 * 2 + s2 * 2 + imin(sc.s1, s2)) / 5 + bias;
+                     }
+                     if (tot > ref_best_score) {

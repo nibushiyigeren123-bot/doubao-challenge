@@ -1,0 +1,60 @@
+--- published/11_kimi.cpp
++++ patched/11_kimi.cpp
+@@ -146,21 +146,19 @@
+ 
+     static int sgn(i64 x) { return x>0?1:(x<0?-1:0); }
+ 
+-    double evaluate(Game& g, int seat, const Action& first, int horizon, i64 cpu0) {
++    double evaluate(Game& g, int seat, const Action& first, int horizon, bool& cut) {
+         std::vector<Action> as(g.n);
+         double score=0;
+         bool was_alive=g.p[seat].alive;
+         int oldkills=g.p[seat].kills;
+         for (int s=0;s<horizon;s++) {
++            if (league::expired(3000)) { cut=true; return 0; }
+             for (int k=0;k<g.n;k++) {
+                 if (!g.p[k].alive || g.p[k].unknown) {as[k]=Action();continue;}
+                 as[k]=(k==seat && s==0)?first:brain(g,k,k==seat);
+             }
+             g.step(as.data());
+-            if ((s&3)==3 && cpu0>=0) {
+-                auto cn=thread_cpu_100ns();
+-                if (cn>=0 && cn-cpu0>30000) return score-80000;
+-            }
++
+             if (!g.p[seat].alive) {
+                 score-=100000.0+(horizon-s)*900.0;
+                 was_alive=false;break;
+@@ -190,7 +188,7 @@
+     }
+ 
+     Action decide(const Obs& o) {
+-        auto cpu0=thread_cpu_100ns();
++        bool cut=false;
+         Action none;
+         if (o.t<MAXT) {hp[o.t]=o.me();hd[o.t]=o.my_dart();}
+         i64 old=std::max<i64>(0,o.t-info().cfg.delay);
+@@ -271,9 +269,11 @@
+         double best=-1e100;Action ba=desired;
+         for (size_t i=0;i<cand.size();i++) {
+             Game g=base;
+-            double v=evaluate(g,o.seat,cand[i],horizon,cpu0)*0.85;
++            double v=evaluate(g,o.seat,cand[i],horizon,cut)*0.85;
++            if (cut) break;
+             Game q=danger;
+-            v+=evaluate(q,o.seat,cand[i],horizon,cpu0)*0.15;
++            v+=evaluate(q,o.seat,cand[i],horizon,cut)*0.15;
++            if (cut) break;
+             if (cand[i].act==A_THROW) v-=25;
+             if (cand[i].act==A_DASH) v-=35;
+             v+=dot(cand[i].mx,cand[i].my,desired.mx,desired.my)/1000.0*0.10;
+@@ -282,8 +282,7 @@
+                 if (dp>0) v+=35; else if (dp<0) v-=25;
+             }
+             if (v>best) {best=v;ba=cand[i];}
+-            auto cpu=thread_cpu_100ns();
+-            if (cpu0>=0 && cpu>=0 && cpu-cpu0>30000 && i>=5) break;
++            if (league::expired(3000)) break;
+         }
+         if (t>=0 && me.st==S_DASH && me.timer>info().cfg.dash_post && me.timer<=info().cfg.dash_t+info().cfg.dash_post) {
+             i64 dd=dist(me,base.p[t]);

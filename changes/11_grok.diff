@@ -1,0 +1,51 @@
+--- published/11_grok.cpp
++++ patched/11_grok.cpp
+@@ -132,9 +132,7 @@
+     i64 budget = 70000;  // 100ns 单位，约 7ms，裁判上限 10ms
+ 
+     bool time_up() const {
+-        i64 now = thread_cpu_100ns();
+-        if (cpu0 < 0 || now < 0) return false;
+-        return now - cpu0 >= budget;
++        return league::expired();
+     }
+ 
+     void init(const GameInfo& gi) {
+@@ -1032,6 +1030,7 @@
+         i64 graze = 0;
+         const i64 R = g.cf.body_r + g.cf.dart_r;
+         for (int s = 0; s < horizon; ++s) {
++            if (time_up()) return LLONG_MIN;
+             if (!g.p[seat].alive) return evaluate(g) - graze;
+             Action acts[MAXP];
+             for (int k = 0; k < g.n; ++k) {
+@@ -1434,13 +1433,14 @@
+         i64 best_sc = LLONG_MIN;
+         Action best = heur;
+         for (int i = 0; i < nc; ++i) {
+-            if (time_up() && i > 0) break;
++            if (time_up()) break;
+             React r = base;
+             i64 sc = rollout(now, cands[i], H1, r);
++            if (sc == LLONG_MIN) break;
+             if (has_ph && now.n <= 4 && !time_up()) {
+                 React r2 = ph_react;
+                 i64 sc2 = rollout(phantom, cands[i], now.n <= 2 ? 10 : 8, r2);
+-                if (sc2 < sc) sc = sc2;
++                if (sc2 == LLONG_MIN) break; else if (sc2 < sc) sc = sc2;
+             }
+             if (i == 0) sc += 80;  // 平分时信政策
+             scores[tested] = sc;
+@@ -1461,10 +1461,11 @@
+                 int i = order[idx[j]];
+                 React r = base;
+                 i64 sc = rollout(now, cands[i], H2, r);
++                if (sc == LLONG_MIN) break;
+                 if (has_ph && !time_up()) {
+                     React r2 = ph_react;
+                     i64 sc2 = rollout(phantom, cands[i], imax(8, H1), r2);
+-                    if (sc2 < sc) sc = sc2;
++                    if (sc2 == LLONG_MIN) break; else if (sc2 < sc) sc = sc2;
+                 }
+                 if (i == 0) sc += 80;
+                 if (sc > best_sc) {

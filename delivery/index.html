@@ -1,0 +1,712 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>克隆挑战 · 双图击杀榜</title>
+<style>* {box-sizing:border-box}
+:root {color-scheme:dark;--bg:#0a121d;--panel:#121d2b;--border:#28364a;--fg:#e9f1fc;--muted:#a0b1c7;--mint:#48f3ce;--hot:#ff997b;--cool:#85b7ff;--accent:var(--mint)}
+body {margin:0;background:var(--bg);font:14px/1.5 'Segoe UI','Microsoft YaHei',sans-serif;color:var(--fg);font-variant-numeric:tabular-nums}
+button,input,select,a {font:inherit;color:inherit;border:0;background:transparent}
+a,button,select {cursor:pointer}
+button {padding:0}
+a {text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+[hidden] {display:none!important}
+.muted,small {color:var(--muted)}
+.wrap {max-width:1620px;width:94%;margin:0 auto}
+header {background:#101925;border-bottom:1px solid var(--border)}
+.top,.tools,#summary,.arenaName,footer,.versionLine,.jump {display:flex;align-items:center}
+.top {gap:12px;min-height:65px}
+.top svg {color:var(--mint)}
+h1 {font-size:20px;letter-spacing:.06em;margin:0}
+.title {border-left:1px solid #3b4d64;padding-left:16px;font-size:15px;font-weight:600}
+#meta {margin-left:auto;color:var(--muted);font-size:13px}
+#info {padding:7px 13px;color:var(--mint);background:#14302f;border:1px solid #25534d;border-radius:7px}
+#info:hover {background:#214c4a}
+#trial {color:#ffc97b;font-size:13px}
+#leaders {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
+#leaders button {position:relative;isolation:isolate;text-align:left;padding:16px 23px 17px;overflow:hidden;border-radius:11px;background:#121f2f;border:1px solid var(--border);transition:background .18s}
+#leaders button:hover {background:#1b2d42}
+#leaders button[aria-pressed=true] {border-color:color-mix(in srgb,var(--accent) 66%,var(--border));background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 10%,#121f2f),#142132)}
+#leaders button[aria-pressed=true]:after {content:"";position:absolute;bottom:0;left:23px;height:3px;width:48px;background:var(--accent)}
+[data-field=caldera] {--accent:var(--hot)}
+[data-field=rim] {--accent:var(--cool)}
+#leaders svg {color:var(--accent);position:absolute;width:34%;top:50%;right:5%;transform:translateY(-50%);z-index:-1;opacity:.52;max-height:80%}
+#leaders .emblem {opacity:.25}
+.arenaName {gap:14px;font-size:16px;font-weight:600}
+.arenaName small {font-size:12px;font-weight:400}
+.best {display:block}
+.best strong {font-size:clamp(38px,3.4vw,60px);color:var(--accent);line-height:1.17;letter-spacing:-.03em;display:inline-block;font-weight:670;margin:4px 8px 6px 0}
+.best b {font-size:15px}
+.best div {display:flex;align-items:center;gap:10px;min-width:0}
+.best b {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.best small {font-size:12px;flex:none}
+#summary {margin:23px 0 12px;gap:16px}
+h2 {font-size:19px;margin:0}
+#schedule,#policy {color:var(--muted);font-size:13px}
+#policy {margin-left:auto}
+.tableBox {background:var(--panel);border:1px solid var(--border);border-radius:10px}
+.tools {gap:10px;padding:13px 16px;flex-wrap:wrap}
+input,select {height:33px;border:1px solid #35465d;border-radius:6px;background:#182537;font-size:13px;padding:0 10px;min-width:0}
+input {width:190px}
+.peakFilter {color:var(--muted);font-size:12px;white-space:nowrap}
+#minimum {width:52px;padding:0 6px;margin:0 2px;color:var(--fg)}
+select {padding-right:6px}
+input::placeholder {color:var(--muted)}
+#reset {color:var(--muted);font-size:13px;padding:5px 9px}
+#reset:hover {color:var(--mint)}
+#shown {margin-left:auto;font-size:12px}
+table {width:100%;border-collapse:separate;border-spacing:0;font-variant-numeric:tabular-nums}
+#ranking {white-space:nowrap}
+th,td {text-align:right;padding:0 9px}
+th {font-size:12px;font-weight:500;color:#b0bfd2;background:#1a283b;position:sticky;top:0;z-index:1;border-block:1px solid #2b3a50;height:40px}
+th button {padding:8px 0}
+th button:hover {color:white}
+th[aria-sort] button {color:var(--accent)}
+th[aria-sort] button::after {content:" ↓";font-size:11px}
+#ranking td {height:55px;border-bottom:1px solid #223146}
+#ranking tr:last-child td {border:0}
+#ranking tbody tr {cursor:pointer}
+#ranking tbody tr:hover,#ranking tbody tr:focus-within {background:#1a2d43}
+.rank {text-align:center;width:4%;min-width:48px}
+td.rank {color:#a9bbcf;font-size:16px}
+.topRank td.rank {font-weight:700;color:var(--accent)}
+.player {text-align:left}
+.name {text-align:left;font-weight:600}
+.name:hover {text-decoration:underline}
+.version {white-space:nowrap;color:#aebed4;display:inline-block;font-size:11px;padding:1px 6px;border-radius:4px;background:#22334a}
+.v11 {color:#9be4d3;background:#1a383c}
+.name .version {margin-left:9px}
+td.total {color:var(--accent);font-weight:680;font-size:18px}
+.split {width:8%}
+.caldera {--bar:var(--hot)}
+.rim {--bar:var(--cool)}
+th.split {color:var(--bar)}
+.bar {width:70%;min-width:46px;max-width:97px;display:block;border-radius:2px;height:3px;margin:4px 0 0 auto;background:#2a3a4d;overflow:hidden}
+.bar i {height:100%;display:block;background:var(--bar)}
+.retired {color:var(--muted)}
+.warning {color:#ffc177}
+.play {text-align:center;width:10%}
+.jump {gap:6px;justify-content:center}
+.replay {display:inline-flex;align-items:center;justify-content:center;gap:5px;border-radius:5px;font-weight:600;background:#1b2d40;color:var(--bar);padding:4px 9px;font-size:12px;white-space:nowrap}
+.replay:hover {background:#2b425c}
+.replay::before {content:"";border-width:4px 0 4px 6px;border-color:transparent transparent transparent currentColor;border-style:solid}
+#empty {text-align:center;color:var(--muted);margin:54px 0}
+footer {color:var(--muted);padding:14px 0 22px;justify-content:space-between;gap:10px;font-size:12px}
+dialog {background:var(--panel);color:var(--fg);border:1px solid #3a536e;border-radius:14px;width:min(665px,94vw);max-height:90dvh;padding:24px 28px;scrollbar-color:#41566f transparent}
+dialog::backdrop {background:#030a14cb}
+dialog form {float:right}
+dialog form button {font-size:24px;line-height:25px;padding:0 4px}
+dialog h2 {margin-right:28px;overflow-wrap:anywhere}
+dialog h3 {font-size:15px;margin:15px 0 5px;color:var(--mint)}
+dialog p {color:#b9c9da;line-height:1.7;margin:8px 0}
+dialog .versionLine {margin-top:6px;gap:8px}
+dialog .jump {justify-content:flex-start;gap:12px;margin:15px 0}
+dialog .replay {font-size:13px;padding:6px 12px}
+.detailTable {font-size:13px}
+.detailTable th,.detailTable td {padding:6px 9px}
+.detailTable th {top:-24px;z-index:3}
+.detailTable td {border-bottom:1px solid #253449}
+.detailTable tr td:first-child,.detailTable th:first-child {text-align:left;color:#b9c9da}
+.detailTable td:nth-child(2) {color:var(--mint);font-weight:600}
+.detailTable .section td:first-child {font-weight:600;background:#172639;color:#e3edf9}
+.detailTable .section td {border-bottom:0;padding-top:10px}
+.detailTable [data-field] {color:var(--accent)}
+.detailNote {font-size:12px;color:var(--muted)}
+@media(max-width:1360px) {
+ .wrap {width:96%}
+ .name .version {display:block;width:fit-content;margin:2px 0 0;font-size:10px}
+ th,td {padding:0 7px}
+ #leaders button {padding:15px 18px}
+}
+@media(max-width:1150px) {
+ .retired {display:none}
+ #leaders svg {opacity:.35;width:28%;right:4%;top:42%}
+ .tools {gap:8px}
+ input {width:140px}
+ th,td {padding:0 6px}
+ #schedule,#policy {font-size:12px}
+}
+@media(max-width:980px) {
+ .fault {display:none}
+ #leaders {gap:9px}
+ #summary {flex-wrap:wrap;gap:7px 14px}
+ #policy {margin-left:0}
+ #meta {display:none}
+ #info {margin-left:auto}
+ .best b {font-size:13px}
+ .best div {display:block}
+ .best div small {display:block}
+ .wrap {width:97%}
+ .rank {min-width:38px}
+ .name {font-size:13px}
+}
+@media(max-width:815px) {
+ .average,.wins {display:none}
+ .tools {padding:10px}
+ .split {width:auto}
+ #leaders button {padding:12px}
+ .arenaName {font-size:14px;display:block}
+ .arenaName small {display:block}
+ #leaders svg {top:27%;width:24%}
+ .best strong {font-size:30px}
+ footer {flex-wrap:wrap}
+}
+@media(max-width:690px) {
+ #leaders {grid-template-columns:1fr 1fr;margin:14px 0}
+ #leaders [data-field=all] {grid-column:span 2}
+ #leaders [data-field=all] .best div {display:flex}
+ #leaders .emblem {top:50%}
+ #leaders svg {width:25%}
+ .wrap {width:94%}
+ .top {flex-wrap:wrap;gap:7px;padding:10px 0}
+ h1 {font-size:16px}
+ .title {padding-left:10px;font-size:14px}
+ #trial {order:4;width:100%}
+ #info {padding:5px 8px;font-size:12px}
+ .tools>* {flex:1 1 calc(50% - 8px)}
+ .tools #shown {flex:1 1 auto}
+ .tools #reset {text-align:left}
+ .tools input,.tools select {width:100px}
+ #summary {align-items:baseline;gap:5px;margin-top:16px}
+ h2 {font-size:17px}
+ #summary span {width:100%}
+ #ranking th,#ranking td {padding-inline:4px}
+ .split,.peak,.rate {display:none}
+ .rank {min-width:32px}
+ .name {white-space:normal;line-height:1.35;overflow-wrap:anywhere}
+ td.total {font-size:16px}
+ .best div b {display:block;font-size:12px}
+ .best strong {font-size:26px}
+ .jump {gap:4px}
+ .replay {font-size:11px;padding:5px 6px}
+ .detailTable td,.detailTable th {padding:6px 3px;font-size:12px}
+ .detailTable th {top:-14px}
+ dialog {padding:14px}
+ dialog .replay {padding:6px 9px}
+}
+
+
+#modes {display:flex;gap:2px;border:1px solid #2d4258;padding:3px;border-radius:8px;background:#101e2d}
+#modes button {padding:4px 12px;border-radius:5px;font-size:13px;white-space:nowrap;color:#bdcce0}
+#modes button[aria-pressed=true] {background:#234c4e;color:var(--mint);font-weight:600}
+#compareNote {color:#b7c7db;font-size:13px;margin:0 0 13px}
+#comparison td {height:55px;border-bottom:1px solid #223146}
+#comparison tr:last-child td {border:0}
+#comparison tbody tr {cursor:pointer}
+#comparison tbody tr:hover,#comparison tbody tr:focus-within {background:#1a2d43}
+#comparison th.metric,#comparison td.metric {text-align:center}
+#comparison th.metric span {margin-left:9px;color:#91a5bf;font-weight:400}
+#comparison .openPair {text-align:center}
+.openPair button {color:#9acce4;white-space:nowrap;font-size:13px}
+.changeLine {display:inline-grid;grid-template-columns:5ch 2.3ch 5ch 6ch;gap:3px;align-items:center;text-align:right;white-space:nowrap;vertical-align:middle}
+.changeLine .before,.changeLine .arrow {color:var(--muted)}
+.changeLine .arrow {text-align:center}
+.changeLine em {display:inline-block;font:inherit;font-weight:600;font-style:normal;border-radius:5px;padding:3px 4px;text-align:center;margin-left:4px}
+.changeLine .better {background:#183c3c;color:var(--mint)}
+.changeLine .worse {background:#422b31;color:#ff9e86}
+.changeLine .same {color:var(--muted);background:#1d2c3e}
+.controlPanel {margin-bottom:14px;background:#0d1725;border:1px solid #293d54;border-radius:8px;padding:10px 13px;color:#c1d1e3}
+.controlPanel summary {cursor:pointer;color:var(--mint);font-size:13px;font-weight:600}
+.controlGrid {margin:9px 0 12px;font-size:12px}
+.controlGrid th {position:static;height:30px}
+.controlGrid td,.controlGrid th {padding:8px 3px;text-align:center}
+.controlGrid td:first-child,.controlGrid th:first-child {text-align:left}
+.controlGrid td {border-bottom:1px solid #203142}
+.controlGrid .changeLine {grid-template-columns:4.7ch 1.7ch 4.7ch 5.7ch;gap:1px}
+.controlGrid .changeLine em {margin-left:3px;padding:2px}
+.pairLinks {display:flex;align-items:center;gap:12px;margin:8px 0;font-size:13px}
+.pairLinks b {font-weight:600;margin-right:auto}
+@media(max-width:1180px){
+ #summary {flex-wrap:wrap;row-gap:8px}
+ #policy {margin-left:0}
+ .changeLine {grid-template-columns:5ch 1.8ch 5ch 6ch;gap:1px}
+}
+@media(max-width:980px){
+ .openPair {display:none}
+ #comparison th.metric span {display:block;font-size:11px;margin:0}
+ #comparison {font-size:13px}
+ .changeLine {grid-template-columns:4.8ch 1.5ch 4.8ch 5.5ch}
+}
+@media(max-width:760px){
+ #comparison .changeLine,.controlGrid .changeLine {grid-template-columns:auto auto auto;gap:0 2px;font-size:12px}
+ .changeLine em {grid-column:1 / span 3;margin:2px auto 0;padding:1px 5px;font-size:11px;min-width:42px}
+ #comparison .player {min-width:74px}
+ #comparison th,#comparison td {padding:4px}
+ #comparison .version {font-size:10px;padding:1px 3px}
+ #comparison .name {white-space:normal;overflow-wrap:anywhere}
+ #summary {align-items:center}
+ #modes {margin-left:auto}
+ #compareNote {font-size:12px}
+}
+@media(max-width:520px){
+ #comparison th,#comparison td {padding:4px 2px}
+ #comparison .player {min-width:56px}
+ #comparison .name {font-size:11px}
+ #comparison .version {font-size:9px}
+ #comparison th.metric span {font-size:10px}
+ #comparison .changeLine,.controlGrid .changeLine {font-size:11px}
+ #comparison th {font-size:11px}
+ #comparison .rank {min-width:27px}
+ .controlPanel {padding:8px 6px}
+ .controlGrid td,.controlGrid th {font-size:11px;padding:4px 2px}
+ .pairLinks {gap:6px;font-size:12px}
+ .pairLinks a.replay {padding-inline:5px}
+}
+
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <svg viewBox="0 0 44 44" fill="currentColor" width="36" aria-hidden="true"><path d="M1 23 31 3q5-2 6 3L26 39l-5-15Z"/><path d="M13 31l5-4 3 10Z" fill="#fff"/></svg>
+    <h1>克隆挑战</h1><span class="title">双图击杀榜</span>
+    <b id="trial" hidden>试赛数据 · 仅供检查页面</b>
+    <span id="meta"></span>
+    <button id="info">计分说明</button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="leaders" aria-label="各榜击杀第一，点击切换赛场">
+    <button data-field="all" aria-pressed="true">
+      <svg class="emblem" viewBox="0 0 120 100" fill="none" aria-hidden="true">
+        <path d="M14 21H30M90 21h16v10q0 24-25 24M14 21v10q0 24 25 24M30 12h60v13q0 41-30 41T30 25ZM60 66v17m-21 3h42" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="m60 22 4.5 9.5L75 33l-7.5 7.5L69 51l-9-5-9 5 1.5-10.5L45 33l10.5-1.5Z" fill="currentColor"/>
+      </svg>
+      <span class="arenaName">双图总榜 <small>两图合计</small></span><span class="best"></span>
+    </button>
+    <button data-field="caldera" aria-pressed="false">
+      <svg aria-hidden="true" class="outline" viewBox="0 0 56 40" fill="currentColor"><path opacity=".33" d="M25 1h6v1H25ZM19 2h18v1H19ZM14 3h26v1H14ZM13 4h30v1H13ZM11 5h27v1H11ZM39 5h6v1H39ZM10 6h27v1H10ZM40 6h6v1H40ZM5 7h32v1H5ZM40 7h8v1H40ZM4 8h45v1H4ZM4 9h46v1H4ZM4 10h47v1H4ZM4 11h19v1H4ZM27 11h2v1H27ZM33 11h19v1H33ZM4 12h16v1H4ZM27 12h2v1H27ZM36 12h16v1H36ZM3 13h15v1H3ZM27 13h2v1H27ZM38 13h15v1H38ZM3 14h14v1H3ZM27 14h2v1H27ZM39 14h14v1H39ZM2 15h14v1H2ZM27 15h2v1H27ZM40 15h14v1H40ZM2 16h13v1H2ZM25 16h6v1H25ZM41 16h13v1H41ZM2 17h13v1H2ZM24 17h8v1H24ZM41 17h13v1H41ZM1 18h14v1H1ZM24 18h8v1H24ZM41 18h14v1H41ZM1 19h13v1H1ZM24 19h8v1H24ZM42 19h13v1H42ZM1 20h13v1H1ZM24 20h8v1H24ZM42 20h13v1H42ZM1 21h14v1H1ZM24 21h8v1H24ZM41 21h14v1H41ZM2 22h13v1H2ZM24 22h8v1H24ZM41 22h13v1H41ZM2 23h13v1H2ZM25 23h6v1H25ZM41 23h13v1H41ZM2 24h14v1H2ZM27 24h2v1H27ZM40 24h14v1H40ZM3 25h14v1H3ZM27 25h2v1H27ZM39 25h14v1H39ZM3 26h15v1H3ZM27 26h2v1H27ZM38 26h15v1H38ZM4 27h16v1H4ZM27 27h2v1H27ZM36 27h16v1H36ZM4 28h19v1H4ZM27 28h2v1H27ZM33 28h19v1H33ZM5 29h47v1H5ZM6 30h46v1H6ZM7 31h45v1H7ZM8 32h8v1H8ZM19 32h32v1H19ZM10 33h6v1H10ZM19 33h27v1H19ZM11 34h6v1H11ZM18 34h27v1H18ZM13 35h30v1H13ZM16 36h26v1H16ZM19 37h18v1H19ZM25 38h6v1H25Z"/><path d="M22 4h2v1H22ZM22 5h2v1H22ZM35 7h2v1H35ZM35 8h3v1H35ZM10 18h1v1H10ZM45 18h1v1H45ZM10 19h1v1H10ZM45 19h1v1H45ZM10 20h1v1H10ZM45 20h1v1H45ZM10 21h1v1H10ZM45 21h1v1H45ZM18 31h3v1H18ZM19 32h2v1H19ZM32 34h2v1H32ZM32 35h2v1H32Z"/></svg>
+      <span class="arenaName">火山口 <small>原图　1 对 38</small></span><span class="best"></span>
+    </button>
+    <button data-field="rim" aria-pressed="false">
+      <svg aria-hidden="true" class="outline" viewBox="0 0 60 48" fill="currentColor"><path opacity=".33" d="M3 1h54v1H3ZM2 2h56v1H2ZM1 3h58v1H1ZM1 4h58v1H1ZM1 5h58v1H1ZM1 6h58v1H1ZM1 7h58v1H1ZM1 8h58v1H1ZM1 9h58v1H1ZM1 10h58v1H1ZM1 11h58v1H1ZM1 12h58v1H1ZM1 13h58v1H1ZM1 14h25v1H1ZM28 14h4v1H28ZM34 14h25v1H34ZM1 15h23v1H1ZM28 15h4v1H28ZM36 15h23v1H36ZM1 16h22v1H1ZM28 16h4v1H28ZM37 16h22v1H37ZM1 17h21v1H1ZM28 17h4v1H28ZM38 17h21v1H38ZM1 18h20v1H1ZM28 18h4v1H28ZM39 18h20v1H39ZM1 19h20v1H1ZM28 19h4v1H28ZM39 19h20v1H39ZM1 20h20v1H1ZM27 20h6v1H27ZM39 20h20v1H39ZM1 21h19v1H1ZM26 21h8v1H26ZM40 21h19v1H40ZM1 22h19v1H1ZM26 22h8v1H26ZM40 22h19v1H40ZM1 23h19v1H1ZM25 23h10v1H25ZM40 23h19v1H40ZM1 24h19v1H1ZM25 24h10v1H25ZM40 24h19v1H40ZM1 25h19v1H1ZM26 25h8v1H26ZM40 25h19v1H40ZM1 26h19v1H1ZM26 26h8v1H26ZM40 26h19v1H40ZM1 27h20v1H1ZM27 27h6v1H27ZM39 27h20v1H39ZM1 28h20v1H1ZM28 28h4v1H28ZM39 28h20v1H39ZM1 29h20v1H1ZM28 29h4v1H28ZM39 29h20v1H39ZM1 30h21v1H1ZM28 30h4v1H28ZM38 30h21v1H38ZM1 31h22v1H1ZM28 31h4v1H28ZM37 31h22v1H37ZM1 32h23v1H1ZM28 32h4v1H28ZM36 32h23v1H36ZM1 33h25v1H1ZM28 33h4v1H28ZM34 33h25v1H34ZM1 34h58v1H1ZM1 35h58v1H1ZM1 36h58v1H1ZM1 37h58v1H1ZM1 38h58v1H1ZM1 39h58v1H1ZM1 40h58v1H1ZM1 41h58v1H1ZM1 42h58v1H1ZM1 43h58v1H1ZM1 44h58v1H1ZM2 45h56v1H2ZM3 46h54v1H3Z"/><path d="M33 7h2v1H33ZM33 8h2v1H33ZM20 9h2v1H20ZM20 10h2v1H20ZM20 11h2v1H20ZM38 36h2v1H38ZM38 37h2v1H38ZM38 38h2v1H38ZM25 39h2v1H25ZM25 40h2v1H25Z"/></svg>
+      <span class="arenaName">环火台 <small>自制图　1 对 62</small></span><span class="best"></span>
+    </button>
+  </section>
+  <div id="summary">
+    <h2 id="scope">双图总榜</h2>
+    <div id="modes" role="group" aria-label="榜单视图" hidden>
+      <button id="official" aria-pressed="true">正赛</button>
+      <button id="compare" aria-pressed="false">修复前后</button>
+    </div>
+    <span id="schedule"></span>
+    <span id="policy">仅单人侧加限时补丁，敌队统一使用作者原版豆包。</span>
+  </div>
+  <p id="compareNote" hidden>差值为修后减修前。名次和筛选均按修后正赛。两次实测的差异也可能受运行负载和计时波动影响。</p>
+  <section class="tableBox" aria-label="击杀榜">
+    <div class="tools">
+      <input id="search" type="search" placeholder="搜索选手" aria-label="搜索选手">
+      <select id="version" aria-label="筛选程序版本">
+        <option value="">全部版本</option>
+        <option value="11">第 11 集 · 个人版</option>
+        <option value="12">第 12 集 · 团队版</option>
+      </select>
+      <select id="result" aria-label="筛选胜负">
+        <option value="">全部胜负</option><option value="won">胜多于负</option><option value="lost">负多于胜</option>
+        <option value="same">胜负持平</option><option value="none">未获胜</option><option value="perfect">全胜</option>
+      </select>
+      <label class="peakFilter">单局至少 <input id="minimum" type="number" min="0" max="62" placeholder="0" aria-label="单局最高击杀下限"> 人</label>
+      <select id="issues" aria-label="筛选超时和停机">
+        <option value="">不限故障</option><option value="safe">选手零超时</option><option value="late">选手有超时</option>
+        <option value="stop">选手有停机</option><option value="clean">选手零故障</option>
+        <option value="other">豆包队有超时</option><option value="all">双方零故障</option>
+      </select>
+      <select id="order" aria-label="查看顺序">
+        <option value="kills">击杀从高到低</option><option value="wins">胜局从多到少</option>
+        <option value="rate">胜率从高到低</option><option value="losses">负局从多到少</option>
+        <option value="best">单局最高优先</option><option value="solo">选手超时多优先</option>
+        <option value="stopped">选手停机多优先</option><option value="enemy">豆包超时多优先</option>
+        <option value="enemyStopped">豆包停机多优先</option><option value="caldera">火山口击杀优先</option>
+        <option value="rim">环火台击杀优先</option>
+      </select>
+      <button id="reset">重置</button>
+      <small id="shown" aria-live="polite"></small>
+    </div>
+    <div class="scroll">
+      <table id="comparison" hidden>
+        <thead><tr>
+          <th class="rank">名次</th>
+          <th class="player">选手和版本</th>
+          <th class="metric">击杀<span>修前 → 修后</span></th>
+          <th class="metric">超时次数<span>修前 → 修后</span></th>
+          <th class="metric">异常停机数<span>修前 → 修后</span></th>
+          <th class="openPair">详情</th>
+        </tr></thead>
+        <tbody id="comparisonBody"></tbody>
+      </table>
+      <table id="ranking">
+        <thead><tr>
+          <th class="rank">名次</th><th class="player">选手和版本</th>
+          <th data-sort="kills" class="total"><button>总击杀</button></th>
+          <th data-sort="caldera" class="split caldera"><button>火山口</button></th>
+          <th data-sort="rim" class="split rim"><button>环火台</button></th>
+          <th class="average">场均</th>
+          <th data-sort="best" class="peak"><button>单局最高</button></th>
+          <th data-sort="wins" class="wins"><button>胜局</button></th>
+          <th data-sort="rate" class="rate"><button>胜率</button></th>
+          <th data-sort="solo" class="fault"><button>选手超时</button></th>
+          <th data-sort="stopped" class="retired"><button>选手停机</button></th>
+          <th data-sort="enemy" class="fault"><button>豆包超时</button></th>
+          <th data-sort="enemyStopped" class="retired"><button>豆包停机</button></th>
+          <th class="play">代表局回放</th>
+        </tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+    <div id="empty" hidden>没有符合条件的选手。请调整筛选条件或点击重置。</div>
+  </section>
+  <footer><span>同分并列，按击杀数确定名次。筛选或调整显示顺序不改变名次。</span><span>点击选手查看分项。回放编号 38 和 62 表示对手人数。</span></footer>
+</main>
+<dialog id="details" aria-labelledby="title">
+  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <h2 id="title"></h2>
+  <div id="inside"></div>
+</dialog>
+<template id="description">
+  <p>两张地图都由一名选手迎战豆包队。第 11 集的个人版与第 12 集的团队版按不同程序参赛。团队版也独自上场。只有参赛选手加了限时补丁，对手使用作者原版豆包。</p>
+  <h3>如何排名</h3>
+  <p>双图总榜累加两图裁判归给选手的击杀。分图榜只看该图。同分并列，例如两人并列第一，下一人排第三。胜场、超时和停机都不改变击杀名次。</p>
+  <p>飞镖、挥砍和踢人落坑都按裁判归属计分。豆包队的友伤和无人获分的跌落单列。场均击杀与胜率以所选赛场的全部对局为分母。</p>
+  <h3>怎么看故障</h3>
+  <p>超时按裁判记录的次数累计。故障局按该方出现过故障的对局数累计。停机按异常退出的程序数累计。豆包队每局有多份程序，同局会出现多次超时或停机。</p>
+  <p>选手的限时保护由程序自行记录，仅在已收到计时日志的对局中统计。触发保护不增加裁判的超时数。</p>
+    <section class="controlHelp" hidden>
+      <h3>如何比较修前与修后</h3>
+      <p>对照组使用修前的单人选手，正赛使用修后的同一份程序。两组均对阵作者原版豆包，使用相同地图、种子与换边安排。对照组不参加排名。对照样例优先展示修前超时最多的对局。</p>
+    </section>
+</template>
+<script>
+"use strict";
+const board={"entries":[{"key":"11_astra","name":"GPT-6.2 Astra","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":4230,"telemetry_games":64,"results":{"wins":43,"draws":0,"losses":21,"clean_games":17,"clean_kills":61,"under20":5,"falls":1868,"friendly":24,"alive":223,"steps":26734,"best":12,"left":139,"right":178,"solo":{"timeouts":4,"invalid":0,"faults_total":4,"kills":317,"k_fall":2,"k_dart":303,"k_slash":12,"retired":0,"peak_ms":19.301,"first_ms":76.584,"cpu_ms":39171.32200000001,"fault_games":4},"enemy":{"timeouts":263,"invalid":0,"faults_total":263,"kills":42,"k_fall":0,"k_dart":41,"k_slash":1,"retired":0,"peak_ms":16.438,"first_ms":78.958,"cpu_ms":286025.5649999992,"fault_games":47}},"replay":"replays/11_astra.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":44,"draws":1,"losses":19,"clean_games":4,"clean_kills":16,"under20":5,"falls":1846,"friendly":15,"alive":283,"steps":27879,"best":12,"left":120,"right":168,"solo":{"timeouts":384,"invalid":0,"faults_total":390,"kills":288,"k_fall":3,"k_dart":272,"k_slash":13,"retired":6,"peak_ms":23.739,"first_ms":75.756,"cpu_ms":51726.27000000001,"fault_games":45},"enemy":{"timeouts":260,"invalid":0,"faults_total":260,"kills":31,"k_fall":0,"k_dart":30,"k_slash":1,"retired":0,"peak_ms":16.451,"first_ms":60.034,"cpu_ms":287814.2579999994,"fault_games":51}},"replay":"replays/11_astra.html#3"},"paired_replay":"replays/11_astra.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":7340,"telemetry_games":64,"results":{"wins":39,"draws":0,"losses":25,"clean_games":10,"clean_kills":49,"under20":0,"falls":2935,"friendly":44,"alive":449,"steps":34762,"best":26,"left":267,"right":273,"solo":{"timeouts":10,"invalid":0,"faults_total":10,"kills":540,"k_fall":4,"k_dart":522,"k_slash":14,"retired":0,"peak_ms":20.21,"first_ms":124.488,"cpu_ms":68231.505,"fault_games":10},"enemy":{"timeouts":486,"invalid":0,"faults_total":486,"kills":61,"k_fall":1,"k_dart":59,"k_slash":1,"retired":0,"peak_ms":31.791,"first_ms":74.759,"cpu_ms":831367.0970000016,"fault_games":54}},"replay":"replays/11_astra.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":1,"draws":0,"losses":63,"clean_games":0,"clean_kills":0,"under20":0,"falls":1928,"friendly":0,"alive":2032,"steps":25036,"best":8,"left":8,"right":0,"solo":{"timeouts":1254,"invalid":0,"faults_total":1315,"kills":8,"k_fall":0,"k_dart":8,"k_slash":0,"retired":61,"peak_ms":55.241,"first_ms":103.271,"cpu_ms":36960.157999999996,"fault_games":64},"enemy":{"timeouts":450,"invalid":0,"faults_total":450,"kills":63,"k_fall":0,"k_dart":57,"k_slash":6,"retired":0,"peak_ms":16.681,"first_ms":75.492,"cpu_ms":715996.3230000004,"fault_games":51}},"replay":"replays/11_astra.html#5"},"paired_replay":"replays/11_astra.html#6"}},{"key":"11_fable","name":"Claude Fable 5.2","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":45,"telemetry_games":64,"results":{"wins":58,"draws":0,"losses":6,"clean_games":6,"clean_kills":3,"under20":28,"falls":2362,"friendly":1,"alive":8,"steps":29491,"best":3,"left":27,"right":34,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":61,"k_fall":3,"k_dart":57,"k_slash":1,"retired":0,"peak_ms":19.725,"first_ms":68.046,"cpu_ms":37874.45,"fault_games":7},"enemy":{"timeouts":331,"invalid":0,"faults_total":331,"kills":6,"k_fall":0,"k_dart":6,"k_slash":0,"retired":0,"peak_ms":16.519,"first_ms":65.219,"cpu_ms":255878.57399999982,"fault_games":58}},"replay":"replays/11_fable.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":57,"draws":0,"losses":7,"clean_games":4,"clean_kills":3,"under20":30,"falls":2365,"friendly":0,"alive":14,"steps":29212,"best":3,"left":24,"right":29,"solo":{"timeouts":10,"invalid":0,"faults_total":10,"kills":53,"k_fall":2,"k_dart":49,"k_slash":2,"retired":0,"peak_ms":17.288,"first_ms":48.13,"cpu_ms":36828.20599999999,"fault_games":10},"enemy":{"timeouts":349,"invalid":0,"faults_total":349,"kills":7,"k_fall":0,"k_dart":7,"k_slash":0,"retired":0,"peak_ms":31.351,"first_ms":60.504,"cpu_ms":240429.90300000005,"fault_games":60}},"replay":"replays/11_fable.html#3"},"paired_replay":"replays/11_fable.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":8097,"telemetry_games":64,"results":{"wins":35,"draws":2,"losses":27,"clean_games":8,"clean_kills":6,"under20":0,"falls":3678,"friendly":7,"alive":223,"steps":37742,"best":20,"left":43,"right":17,"solo":{"timeouts":9,"invalid":0,"faults_total":9,"kills":60,"k_fall":0,"k_dart":0,"k_slash":60,"retired":0,"peak_ms":20.619,"first_ms":47.534,"cpu_ms":77440.18199999997,"fault_games":9},"enemy":{"timeouts":466,"invalid":0,"faults_total":466,"kills":31,"k_fall":1,"k_dart":29,"k_slash":1,"retired":0,"peak_ms":16.655,"first_ms":74.474,"cpu_ms":750378.2419999993,"fault_games":56}},"replay":"replays/11_fable.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":15,"draws":3,"losses":46,"clean_games":10,"clean_kills":7,"under20":0,"falls":3689,"friendly":12,"alive":211,"steps":37465,"best":21,"left":19,"right":37,"solo":{"timeouts":33,"invalid":0,"faults_total":33,"kills":56,"k_fall":0,"k_dart":0,"k_slash":56,"retired":0,"peak_ms":31.363,"first_ms":50.217,"cpu_ms":92103.76000000002,"fault_games":12},"enemy":{"timeouts":442,"invalid":0,"faults_total":442,"kills":52,"k_fall":4,"k_dart":41,"k_slash":7,"retired":0,"peak_ms":16.773,"first_ms":75.725,"cpu_ms":791777.8289999987,"fault_games":54}},"replay":"replays/11_fable.html#5"},"paired_replay":"replays/11_fable.html#6"}},{"key":"11_opus","name":"Claude Opus 5.5","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":10911,"telemetry_games":64,"results":{"wins":38,"draws":0,"losses":26,"clean_games":0,"clean_kills":0,"under20":4,"falls":1956,"friendly":21,"alive":264,"steps":30116,"best":9,"left":96,"right":95,"solo":{"timeouts":12,"invalid":0,"faults_total":12,"kills":191,"k_fall":7,"k_dart":181,"k_slash":3,"retired":0,"peak_ms":20.454,"first_ms":54.682,"cpu_ms":100084.11799999999,"fault_games":12},"enemy":{"timeouts":330,"invalid":0,"faults_total":330,"kills":45,"k_fall":0,"k_dart":36,"k_slash":9,"retired":0,"peak_ms":31.535,"first_ms":80.147,"cpu_ms":355964.9200000011,"fault_games":64}},"replay":"replays/11_opus.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":35,"draws":0,"losses":29,"clean_games":9,"clean_kills":29,"under20":3,"falls":1962,"friendly":20,"alive":252,"steps":30299,"best":12,"left":110,"right":88,"solo":{"timeouts":11,"invalid":0,"faults_total":11,"kills":198,"k_fall":15,"k_dart":177,"k_slash":6,"retired":0,"peak_ms":22.89,"first_ms":62.204,"cpu_ms":106362.859,"fault_games":9},"enemy":{"timeouts":308,"invalid":0,"faults_total":308,"kills":49,"k_fall":3,"k_dart":41,"k_slash":5,"retired":0,"peak_ms":16.596,"first_ms":75.482,"cpu_ms":343506.9850000003,"fault_games":55}},"replay":"replays/11_opus.html#3"},"paired_replay":"replays/11_opus.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":18765,"telemetry_games":64,"results":{"wins":12,"draws":0,"losses":52,"clean_games":9,"clean_kills":30,"under20":0,"falls":2832,"friendly":32,"alive":924,"steps":34379,"best":12,"left":94,"right":86,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":180,"k_fall":8,"k_dart":167,"k_slash":5,"retired":0,"peak_ms":20.549,"first_ms":63.104,"cpu_ms":130948.411,"fault_games":7},"enemy":{"timeouts":484,"invalid":0,"faults_total":484,"kills":78,"k_fall":6,"k_dart":62,"k_slash":10,"retired":0,"peak_ms":16.662,"first_ms":59.13,"cpu_ms":912284.2890000026,"fault_games":55}},"replay":"replays/11_opus.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":0,"clean_kills":0,"under20":0,"falls":667,"friendly":0,"alive":3298,"steps":20660,"best":3,"left":0,"right":3,"solo":{"timeouts":1278,"invalid":0,"faults_total":1341,"kills":3,"k_fall":0,"k_dart":3,"k_slash":0,"retired":63,"peak_ms":30.526,"first_ms":52.216,"cpu_ms":30426.749000000003,"fault_games":64},"enemy":{"timeouts":499,"invalid":0,"faults_total":499,"kills":53,"k_fall":0,"k_dart":52,"k_slash":1,"retired":0,"peak_ms":31.855,"first_ms":73.089,"cpu_ms":799721.8730000017,"fault_games":53}},"replay":"replays/11_opus.html#5"},"paired_replay":"replays/11_opus.html#6"}},{"key":"11_carbon","name":"Gemini 4 Carbon","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":759,"telemetry_games":64,"results":{"wins":27,"draws":0,"losses":37,"clean_games":8,"clean_kills":49,"under20":2,"falls":1446,"friendly":41,"alive":450,"steps":24076,"best":20,"left":204,"right":291,"solo":{"timeouts":3,"invalid":0,"faults_total":3,"kills":495,"k_fall":2,"k_dart":493,"k_slash":0,"retired":0,"peak_ms":19.655,"first_ms":85.661,"cpu_ms":44653.20599999999,"fault_games":3},"enemy":{"timeouts":300,"invalid":0,"faults_total":300,"kills":78,"k_fall":1,"k_dart":70,"k_slash":7,"retired":0,"peak_ms":16.635,"first_ms":66.323,"cpu_ms":298192.93399999995,"fault_games":56}},"replay":"replays/11_carbon.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":17,"draws":0,"losses":47,"clean_games":1,"clean_kills":9,"under20":2,"falls":1327,"friendly":9,"alive":881,"steps":21078,"best":17,"left":99,"right":116,"solo":{"timeouts":895,"invalid":0,"faults_total":931,"kills":215,"k_fall":0,"k_dart":214,"k_slash":1,"retired":36,"peak_ms":36.313,"first_ms":91.048,"cpu_ms":38647.93199999999,"fault_games":57},"enemy":{"timeouts":249,"invalid":0,"faults_total":249,"kills":54,"k_fall":0,"k_dart":40,"k_slash":14,"retired":0,"peak_ms":16.447,"first_ms":74.187,"cpu_ms":263383.2859999998,"fault_games":46}},"replay":"replays/11_carbon.html#3"},"paired_replay":"replays/11_carbon.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":5475,"telemetry_games":64,"results":{"wins":14,"draws":3,"losses":47,"clean_games":10,"clean_kills":170,"under20":0,"falls":1815,"friendly":62,"alive":1113,"steps":23932,"best":34,"left":460,"right":518,"solo":{"timeouts":8,"invalid":0,"faults_total":8,"kills":978,"k_fall":3,"k_dart":971,"k_slash":4,"retired":0,"peak_ms":20.406,"first_ms":96.368,"cpu_ms":62812.136000000006,"fault_games":8},"enemy":{"timeouts":458,"invalid":0,"faults_total":458,"kills":109,"k_fall":0,"k_dart":100,"k_slash":9,"retired":0,"peak_ms":31.792,"first_ms":75.515,"cpu_ms":614210.3069999991,"fault_games":54}},"replay":"replays/11_carbon.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":3,"draws":0,"losses":61,"clean_games":3,"clean_kills":19,"under20":0,"falls":848,"friendly":12,"alive":2826,"steps":14993,"best":27,"left":103,"right":179,"solo":{"timeouts":956,"invalid":0,"faults_total":995,"kills":282,"k_fall":1,"k_dart":281,"k_slash":0,"retired":39,"peak_ms":43.897,"first_ms":98.473,"cpu_ms":42346.13600000001,"fault_games":56},"enemy":{"timeouts":461,"invalid":0,"faults_total":461,"kills":70,"k_fall":1,"k_dart":49,"k_slash":20,"retired":0,"peak_ms":17.055,"first_ms":73.96,"cpu_ms":509903.24600000004,"fault_games":44}},"replay":"replays/11_carbon.html#5"},"paired_replay":"replays/11_carbon.html#6"}},{"key":"11_sol","name":"GPT-6.2 Sol","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":5004,"telemetry_games":64,"results":{"wins":12,"draws":0,"losses":52,"clean_games":8,"clean_kills":24,"under20":31,"falls":976,"friendly":45,"alive":982,"steps":18143,"best":27,"left":230,"right":199,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":429,"k_fall":5,"k_dart":409,"k_slash":15,"retired":0,"peak_ms":20.285,"first_ms":117.391,"cpu_ms":60871.549000000006,"fault_games":7},"enemy":{"timeouts":279,"invalid":0,"faults_total":279,"kills":97,"k_fall":2,"k_dart":75,"k_slash":20,"retired":0,"peak_ms":31.546,"first_ms":80.762,"cpu_ms":261565.71399999948,"fault_games":56}},"replay":"replays/11_sol.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":10,"draws":0,"losses":54,"clean_games":16,"clean_kills":67,"under20":30,"falls":890,"friendly":29,"alive":1207,"steps":16265,"best":21,"left":138,"right":168,"solo":{"timeouts":12,"invalid":0,"faults_total":12,"kills":306,"k_fall":3,"k_dart":300,"k_slash":3,"retired":0,"peak_ms":21.477,"first_ms":128.339,"cpu_ms":55944.149999999994,"fault_games":11},"enemy":{"timeouts":259,"invalid":0,"faults_total":259,"kills":82,"k_fall":2,"k_dart":60,"k_slash":20,"retired":0,"peak_ms":31.555,"first_ms":60.005,"cpu_ms":229246.73400000017,"fault_games":48}},"replay":"replays/11_sol.html#3"},"paired_replay":"replays/11_sol.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":7741,"telemetry_games":64,"results":{"wins":8,"draws":0,"losses":56,"clean_games":12,"clean_kills":92,"under20":0,"falls":1056,"friendly":62,"alive":2037,"steps":16646,"best":45,"left":426,"right":387,"solo":{"timeouts":9,"invalid":0,"faults_total":9,"kills":813,"k_fall":5,"k_dart":748,"k_slash":60,"retired":0,"peak_ms":20.434,"first_ms":191.896,"cpu_ms":67439.30600000003,"fault_games":9},"enemy":{"timeouts":428,"invalid":0,"faults_total":428,"kills":116,"k_fall":0,"k_dart":99,"k_slash":17,"retired":0,"peak_ms":31.751,"first_ms":59.78,"cpu_ms":519353.1329999988,"fault_games":52}},"replay":"replays/11_sol.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":1,"draws":0,"losses":63,"clean_games":0,"clean_kills":0,"under20":0,"falls":676,"friendly":13,"alive":3134,"steps":15796,"best":21,"left":6,"right":139,"solo":{"timeouts":1189,"invalid":0,"faults_total":1241,"kills":145,"k_fall":0,"k_dart":141,"k_slash":4,"retired":52,"peak_ms":30.224,"first_ms":220.898,"cpu_ms":53494.28899999999,"fault_games":64},"enemy":{"timeouts":399,"invalid":0,"faults_total":399,"kills":68,"k_fall":0,"k_dart":50,"k_slash":18,"retired":0,"peak_ms":32.297,"first_ms":75.658,"cpu_ms":597564.6210000011,"fault_games":48}},"replay":"replays/11_sol.html#5"},"paired_replay":"replays/11_sol.html#6"}},{"key":"11_hydrogen","name":"Gemini 4 Hydrogen","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":5077,"telemetry_games":64,"results":{"wins":6,"draws":0,"losses":58,"clean_games":10,"clean_kills":54,"under20":7,"falls":509,"friendly":39,"alive":1332,"steps":11357,"best":31,"left":278,"right":274,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":552,"k_fall":28,"k_dart":498,"k_slash":26,"retired":0,"peak_ms":20.259,"first_ms":79.097,"cpu_ms":36505.152,"fault_games":7},"enemy":{"timeouts":261,"invalid":0,"faults_total":261,"kills":96,"k_fall":1,"k_dart":78,"k_slash":17,"retired":0,"peak_ms":31.525,"first_ms":80.243,"cpu_ms":209362.33499999982,"fault_games":54}},"replay":"replays/11_hydrogen.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":8,"draws":0,"losses":56,"clean_games":28,"clean_kills":106,"under20":7,"falls":532,"friendly":50,"alive":1447,"steps":10535,"best":30,"left":251,"right":152,"solo":{"timeouts":9,"invalid":0,"faults_total":9,"kills":403,"k_fall":26,"k_dart":360,"k_slash":17,"retired":0,"peak_ms":21.798,"first_ms":72.385,"cpu_ms":31193.923000000013,"fault_games":9},"enemy":{"timeouts":210,"invalid":0,"faults_total":210,"kills":106,"k_fall":0,"k_dart":88,"k_slash":18,"retired":0,"peak_ms":16.443,"first_ms":75.219,"cpu_ms":182379.3030000005,"fault_games":34}},"replay":"replays/11_hydrogen.html#3"},"paired_replay":"replays/11_hydrogen.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":8822,"telemetry_games":64,"results":{"wins":8,"draws":0,"losses":56,"clean_games":9,"clean_kills":160,"under20":0,"falls":708,"friendly":56,"alive":1928,"steps":16132,"best":50,"left":573,"right":703,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":1276,"k_fall":36,"k_dart":1234,"k_slash":6,"retired":0,"peak_ms":20.424,"first_ms":81.28,"cpu_ms":56734.795,"fault_games":7},"enemy":{"timeouts":518,"invalid":0,"faults_total":518,"kills":108,"k_fall":1,"k_dart":69,"k_slash":38,"retired":0,"peak_ms":31.816,"first_ms":75.521,"cpu_ms":516629.19399999914,"fault_games":55}},"replay":"replays/11_hydrogen.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":0,"clean_kills":0,"under20":0,"falls":457,"friendly":0,"alive":3484,"steps":16014,"best":18,"left":9,"right":18,"solo":{"timeouts":1208,"invalid":0,"faults_total":1264,"kills":27,"k_fall":0,"k_dart":27,"k_slash":0,"retired":56,"peak_ms":28.794,"first_ms":83.401,"cpu_ms":39240.41099999999,"fault_games":64},"enemy":{"timeouts":451,"invalid":0,"faults_total":451,"kills":63,"k_fall":0,"k_dart":16,"k_slash":47,"retired":0,"peak_ms":31.802,"first_ms":59.579,"cpu_ms":626900.2529999992,"fault_games":55}},"replay":"replays/11_hydrogen.html#5"},"paired_replay":"replays/11_hydrogen.html#6"}},{"key":"11_grok","name":"Grok 4.7","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":5137,"telemetry_games":64,"results":{"wins":8,"draws":0,"losses":56,"clean_games":5,"clean_kills":5,"under20":32,"falls":1492,"friendly":33,"alive":713,"steps":17299,"best":18,"left":110,"right":84,"solo":{"timeouts":6,"invalid":0,"faults_total":6,"kills":194,"k_fall":3,"k_dart":186,"k_slash":5,"retired":0,"peak_ms":20.296,"first_ms":67.277,"cpu_ms":57832.528,"fault_games":6},"enemy":{"timeouts":294,"invalid":0,"faults_total":294,"kills":75,"k_fall":2,"k_dart":66,"k_slash":7,"retired":0,"peak_ms":16.439,"first_ms":81.779,"cpu_ms":241548.29299999966,"fault_games":59}},"replay":"replays/11_grok.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":13,"draws":0,"losses":51,"clean_games":12,"clean_kills":30,"under20":33,"falls":1629,"friendly":45,"alive":549,"steps":19019,"best":10,"left":89,"right":120,"solo":{"timeouts":9,"invalid":0,"faults_total":9,"kills":209,"k_fall":3,"k_dart":201,"k_slash":5,"retired":0,"peak_ms":21.542,"first_ms":49.209,"cpu_ms":54754.388999999996,"fault_games":9},"enemy":{"timeouts":275,"invalid":0,"faults_total":275,"kills":79,"k_fall":2,"k_dart":74,"k_slash":3,"retired":0,"peak_ms":31.359,"first_ms":59.534,"cpu_ms":230330.68800000043,"fault_games":51}},"replay":"replays/11_grok.html#3"},"paired_replay":"replays/11_grok.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":14182,"telemetry_games":64,"results":{"wins":5,"draws":0,"losses":59,"clean_games":9,"clean_kills":88,"under20":0,"falls":1709,"friendly":51,"alive":1682,"steps":20234,"best":28,"left":329,"right":197,"solo":{"timeouts":6,"invalid":0,"faults_total":6,"kills":526,"k_fall":1,"k_dart":522,"k_slash":3,"retired":0,"peak_ms":20.478,"first_ms":47.455,"cpu_ms":83006.954,"fault_games":6},"enemy":{"timeouts":493,"invalid":0,"faults_total":493,"kills":86,"k_fall":2,"k_dart":74,"k_slash":10,"retired":0,"peak_ms":17.131,"first_ms":59.548,"cpu_ms":646960.9200000016,"fault_games":55}},"replay":"replays/11_grok.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":7,"draws":0,"losses":57,"clean_games":0,"clean_kills":0,"under20":0,"falls":1927,"friendly":5,"alive":1943,"steps":21875,"best":11,"left":44,"right":49,"solo":{"timeouts":1195,"invalid":0,"faults_total":1249,"kills":93,"k_fall":1,"k_dart":92,"k_slash":0,"retired":54,"peak_ms":28.98,"first_ms":52.476,"cpu_ms":46704.232,"fault_games":64},"enemy":{"timeouts":407,"invalid":0,"faults_total":407,"kills":59,"k_fall":0,"k_dart":57,"k_slash":2,"retired":0,"peak_ms":16.685,"first_ms":74.866,"cpu_ms":617726.1190000012,"fault_games":52}},"replay":"replays/11_grok.html#5"},"paired_replay":"replays/11_grok.html#6"}},{"key":"11_glm","name":"GLM 5.3","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":1301,"telemetry_games":64,"results":{"wins":0,"draws":0,"losses":64,"clean_games":42,"clean_kills":0,"under20":12,"falls":110,"friendly":0,"alive":2322,"steps":1365,"best":0,"left":0,"right":0,"solo":{"timeouts":6,"invalid":0,"faults_total":6,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":19.062,"first_ms":68.063,"cpu_ms":6284.7210000000005,"fault_games":6},"enemy":{"timeouts":56,"invalid":0,"faults_total":56,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":16.507,"first_ms":79.643,"cpu_ms":100994.75600000002,"fault_games":22}},"replay":"replays/11_glm.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":53,"clean_kills":0,"under20":13,"falls":140,"friendly":0,"alive":2292,"steps":1939,"best":0,"left":0,"right":0,"solo":{"timeouts":1,"invalid":0,"faults_total":1,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":18.864,"first_ms":60.425,"cpu_ms":9369.255,"fault_games":1},"enemy":{"timeouts":53,"invalid":0,"faults_total":53,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":16.458,"first_ms":72.965,"cpu_ms":91668.65100000026,"fault_games":11}},"replay":"replays/11_glm.html#3"},"paired_replay":"replays/11_glm.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":4739,"telemetry_games":64,"results":{"wins":0,"draws":0,"losses":64,"clean_games":49,"clean_kills":0,"under20":0,"falls":223,"friendly":0,"alive":3745,"steps":4803,"best":0,"left":0,"right":0,"solo":{"timeouts":4,"invalid":0,"faults_total":4,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":20.412,"first_ms":63.962,"cpu_ms":19412.385000000006,"fault_games":4},"enemy":{"timeouts":142,"invalid":0,"faults_total":142,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":31.785,"first_ms":74.401,"cpu_ms":266002.61999999953,"fault_games":15}},"replay":"replays/11_glm.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":2,"clean_kills":0,"under20":0,"falls":1037,"friendly":0,"alive":2931,"steps":19596,"best":0,"left":0,"right":0,"solo":{"timeouts":996,"invalid":0,"faults_total":1043,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":47,"peak_ms":31.236,"first_ms":58.267,"cpu_ms":22578.220000000005,"fault_games":62},"enemy":{"timeouts":357,"invalid":0,"faults_total":357,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":31.887,"first_ms":89.43,"cpu_ms":747612.8140000008,"fault_games":42}},"replay":"replays/11_glm.html#5"},"paired_replay":"replays/11_glm.html#6"}},{"key":"11_deepseek","name":"DeepSeek V4.1 Flash","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":692,"telemetry_games":64,"results":{"wins":41,"draws":0,"losses":23,"clean_games":3,"clean_kills":9,"under20":10,"falls":2093,"friendly":13,"alive":141,"steps":30706,"best":7,"left":77,"right":108,"solo":{"timeouts":6,"invalid":0,"faults_total":6,"kills":185,"k_fall":2,"k_dart":179,"k_slash":4,"retired":0,"peak_ms":20.76,"first_ms":54.484,"cpu_ms":62719.66999999999,"fault_games":6},"enemy":{"timeouts":330,"invalid":0,"faults_total":330,"kills":34,"k_fall":1,"k_dart":30,"k_slash":3,"retired":0,"peak_ms":16.467,"first_ms":65.833,"cpu_ms":335279.4279999996,"fault_games":61}},"replay":"replays/11_deepseek.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":45,"draws":0,"losses":19,"clean_games":14,"clean_kills":43,"under20":10,"falls":2122,"friendly":16,"alive":92,"steps":31668,"best":9,"left":107,"right":95,"solo":{"timeouts":6,"invalid":0,"faults_total":6,"kills":202,"k_fall":11,"k_dart":189,"k_slash":2,"retired":0,"peak_ms":22.354,"first_ms":63.763,"cpu_ms":61597.235000000015,"fault_games":6},"enemy":{"timeouts":234,"invalid":0,"faults_total":234,"kills":35,"k_fall":0,"k_dart":33,"k_slash":2,"retired":0,"peak_ms":16.407,"first_ms":74.243,"cpu_ms":328385.6740000007,"fault_games":50}},"replay":"replays/11_deepseek.html#3"},"paired_replay":"replays/11_deepseek.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":18384,"telemetry_games":64,"results":{"wins":3,"draws":0,"losses":61,"clean_games":9,"clean_kills":62,"under20":0,"falls":1409,"friendly":38,"alive":2210,"steps":25628,"best":27,"left":81,"right":230,"solo":{"timeouts":8,"invalid":0,"faults_total":8,"kills":311,"k_fall":4,"k_dart":288,"k_slash":19,"retired":0,"peak_ms":21.131,"first_ms":47.997,"cpu_ms":106144.47099999998,"fault_games":8},"enemy":{"timeouts":483,"invalid":0,"faults_total":483,"kills":97,"k_fall":1,"k_dart":78,"k_slash":18,"retired":0,"peak_ms":16.771,"first_ms":59.596,"cpu_ms":855366.9319999986,"fault_games":55}},"replay":"replays/11_deepseek.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":2,"draws":0,"losses":62,"clean_games":4,"clean_kills":44,"under20":0,"falls":1025,"friendly":40,"alive":2544,"steps":19392,"best":25,"left":75,"right":284,"solo":{"timeouts":566,"invalid":0,"faults_total":587,"kills":359,"k_fall":1,"k_dart":340,"k_slash":18,"retired":21,"peak_ms":27.897,"first_ms":49.968,"cpu_ms":78039.922,"fault_games":48},"enemy":{"timeouts":406,"invalid":0,"faults_total":406,"kills":92,"k_fall":1,"k_dart":79,"k_slash":12,"retired":0,"peak_ms":31.863,"first_ms":74.201,"cpu_ms":706987.8819999998,"fault_games":52}},"replay":"replays/11_deepseek.html#5"},"paired_replay":"replays/11_deepseek.html#6"}},{"key":"11_kimi","name":"Kimi K3.1 Pro","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":9020,"telemetry_games":64,"results":{"wins":2,"draws":0,"losses":62,"clean_games":15,"clean_kills":72,"under20":7,"falls":748,"friendly":9,"alive":1353,"steps":12335,"best":24,"left":164,"right":158,"solo":{"timeouts":12,"invalid":0,"faults_total":12,"kills":322,"k_fall":19,"k_dart":289,"k_slash":14,"retired":0,"peak_ms":18.753,"first_ms":51.99,"cpu_ms":34905.86,"fault_games":12},"enemy":{"timeouts":258,"invalid":0,"faults_total":258,"kills":68,"k_fall":1,"k_dart":52,"k_slash":15,"retired":0,"peak_ms":31.589,"first_ms":80.423,"cpu_ms":224066.7089999998,"fault_games":49}},"replay":"replays/11_kimi.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":30,"clean_kills":136,"under20":5,"falls":525,"friendly":21,"alive":1558,"steps":10082,"best":21,"left":167,"right":161,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":328,"k_fall":25,"k_dart":296,"k_slash":7,"retired":0,"peak_ms":19.528,"first_ms":64.69,"cpu_ms":32367.833999999995,"fault_games":7},"enemy":{"timeouts":192,"invalid":0,"faults_total":192,"kills":83,"k_fall":1,"k_dart":70,"k_slash":12,"retired":0,"peak_ms":31.502,"first_ms":58.905,"cpu_ms":184922.6729999997,"fault_games":34}},"replay":"replays/11_kimi.html#3"},"paired_replay":"replays/11_kimi.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":8676,"telemetry_games":64,"results":{"wins":0,"draws":0,"losses":64,"clean_games":23,"clean_kills":271,"under20":0,"falls":481,"friendly":26,"alive":2757,"steps":10828,"best":41,"left":427,"right":277,"solo":{"timeouts":6,"invalid":0,"faults_total":6,"kills":704,"k_fall":16,"k_dart":609,"k_slash":79,"retired":0,"peak_ms":18.798,"first_ms":59.841,"cpu_ms":32471.888000000006,"fault_games":6},"enemy":{"timeouts":372,"invalid":0,"faults_total":372,"kills":84,"k_fall":0,"k_dart":68,"k_slash":16,"retired":0,"peak_ms":31.6,"first_ms":74.087,"cpu_ms":439307.7910000002,"fault_games":40}},"replay":"replays/11_kimi.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":11,"clean_kills":52,"under20":0,"falls":394,"friendly":20,"alive":3032,"steps":8826,"best":36,"left":303,"right":219,"solo":{"timeouts":185,"invalid":0,"faults_total":185,"kills":522,"k_fall":6,"k_dart":482,"k_slash":34,"retired":0,"peak_ms":24.76,"first_ms":48.172,"cpu_ms":46828.77399999998,"fault_games":33},"enemy":{"timeouts":420,"invalid":0,"faults_total":420,"kills":74,"k_fall":1,"k_dart":50,"k_slash":23,"retired":0,"peak_ms":17.077,"first_ms":91.052,"cpu_ms":393345.319,"fault_games":49}},"replay":"replays/11_kimi.html#5"},"paired_replay":"replays/11_kimi.html#6"}},{"key":"11_qwen","name":"Qwen4 Max","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":8898,"telemetry_games":64,"results":{"wins":11,"draws":0,"losses":53,"clean_games":3,"clean_kills":30,"under20":13,"falls":1192,"friendly":25,"alive":756,"steps":19062,"best":22,"left":186,"right":273,"solo":{"timeouts":11,"invalid":0,"faults_total":11,"kills":459,"k_fall":9,"k_dart":432,"k_slash":18,"retired":0,"peak_ms":20.131,"first_ms":67.62,"cpu_ms":71785.89000000001,"fault_games":11},"enemy":{"timeouts":319,"invalid":0,"faults_total":319,"kills":78,"k_fall":2,"k_dart":60,"k_slash":16,"retired":0,"peak_ms":31.556,"first_ms":80.186,"cpu_ms":267956.88200000045,"fault_games":61}},"replay":"replays/11_qwen.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":20,"draws":0,"losses":44,"clean_games":5,"clean_kills":31,"under20":12,"falls":1306,"friendly":43,"alive":736,"steps":21589,"best":26,"left":191,"right":156,"solo":{"timeouts":417,"invalid":0,"faults_total":426,"kills":347,"k_fall":10,"k_dart":313,"k_slash":24,"retired":9,"peak_ms":24.292,"first_ms":66.227,"cpu_ms":86367.51699999996,"fault_games":45},"enemy":{"timeouts":276,"invalid":0,"faults_total":276,"kills":85,"k_fall":1,"k_dart":71,"k_slash":13,"retired":0,"peak_ms":16.533,"first_ms":106.62,"cpu_ms":263044.36300000024,"fault_games":47}},"replay":"replays/11_qwen.html#3"},"paired_replay":"replays/11_qwen.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":11636,"telemetry_games":64,"results":{"wins":2,"draws":0,"losses":62,"clean_games":11,"clean_kills":125,"under20":0,"falls":682,"friendly":44,"alive":2412,"steps":12972,"best":46,"left":425,"right":405,"solo":{"timeouts":6,"invalid":0,"faults_total":6,"kills":830,"k_fall":37,"k_dart":688,"k_slash":105,"retired":0,"peak_ms":20.383,"first_ms":46.977,"cpu_ms":59265.76000000001,"fault_games":6},"enemy":{"timeouts":473,"invalid":0,"faults_total":473,"kills":104,"k_fall":1,"k_dart":77,"k_slash":26,"retired":0,"peak_ms":17.05,"first_ms":87.933,"cpu_ms":489615.945999999,"fault_games":53}},"replay":"replays/11_qwen.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":0,"clean_kills":0,"under20":0,"falls":643,"friendly":0,"alive":3325,"steps":20795,"best":0,"left":0,"right":0,"solo":{"timeouts":1280,"invalid":0,"faults_total":1344,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":64,"peak_ms":33.604,"first_ms":54.594,"cpu_ms":20622.974,"fault_games":64},"enemy":{"timeouts":514,"invalid":0,"faults_total":514,"kills":58,"k_fall":0,"k_dart":58,"k_slash":0,"retired":0,"peak_ms":16.661,"first_ms":74.669,"cpu_ms":811412.8749999993,"fault_games":53}},"replay":"replays/11_qwen.html#5"},"paired_replay":"replays/11_qwen.html#6"}},{"key":"11_mimo","name":"MiMo V2.6 Pro","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":64,"results":{"wins":9,"draws":1,"losses":54,"clean_games":14,"clean_kills":10,"under20":6,"falls":1573,"friendly":6,"alive":777,"steps":22469,"best":5,"left":38,"right":38,"solo":{"timeouts":5,"invalid":0,"faults_total":5,"kills":76,"k_fall":4,"k_dart":69,"k_slash":3,"retired":0,"peak_ms":16.371,"first_ms":50.316,"cpu_ms":14428.265000000001,"fault_games":5},"enemy":{"timeouts":283,"invalid":0,"faults_total":283,"kills":42,"k_fall":0,"k_dart":39,"k_slash":3,"retired":0,"peak_ms":16.475,"first_ms":79.191,"cpu_ms":285545.1230000007,"fault_games":50}},"replay":"replays/11_mimo.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":5,"draws":0,"losses":59,"clean_games":31,"clean_kills":21,"under20":6,"falls":1468,"friendly":3,"alive":892,"steps":21184,"best":5,"left":40,"right":29,"solo":{"timeouts":2,"invalid":0,"faults_total":2,"kills":69,"k_fall":1,"k_dart":61,"k_slash":7,"retired":0,"peak_ms":16.188,"first_ms":59.956,"cpu_ms":12542.138999999997,"fault_games":2},"enemy":{"timeouts":201,"invalid":0,"faults_total":201,"kills":49,"k_fall":1,"k_dart":47,"k_slash":1,"retired":0,"peak_ms":16.422,"first_ms":75.731,"cpu_ms":256043.43799999976,"fault_games":33}},"replay":"replays/11_mimo.html#3"},"paired_replay":"replays/11_mimo.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":24,"telemetry_games":64,"results":{"wins":0,"draws":0,"losses":64,"clean_games":8,"clean_kills":10,"under20":0,"falls":2396,"friendly":13,"alive":1475,"steps":27115,"best":6,"left":32,"right":52,"solo":{"timeouts":5,"invalid":0,"faults_total":5,"kills":84,"k_fall":1,"k_dart":79,"k_slash":4,"retired":0,"peak_ms":16.871,"first_ms":30.281,"cpu_ms":25306.314000000002,"fault_games":5},"enemy":{"timeouts":485,"invalid":0,"faults_total":485,"kills":69,"k_fall":0,"k_dart":62,"k_slash":7,"retired":0,"peak_ms":31.847,"first_ms":60.577,"cpu_ms":874363.463,"fault_games":56}},"replay":"replays/11_mimo.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":3,"draws":0,"losses":61,"clean_games":8,"clean_kills":16,"under20":0,"falls":2552,"friendly":18,"alive":1267,"steps":29773,"best":10,"left":52,"right":79,"solo":{"timeouts":8,"invalid":0,"faults_total":8,"kills":131,"k_fall":3,"k_dart":126,"k_slash":2,"retired":0,"peak_ms":16.909,"first_ms":45.792,"cpu_ms":27351.46400000001,"fault_games":8},"enemy":{"timeouts":506,"invalid":0,"faults_total":506,"kills":70,"k_fall":0,"k_dart":66,"k_slash":4,"retired":0,"peak_ms":31.843,"first_ms":90.403,"cpu_ms":931119.8390000007,"fault_games":56}},"replay":"replays/11_mimo.html#5"},"paired_replay":"replays/11_mimo.html#6"}},{"key":"11_doubao","name":"\u8c46\u5305 Seed Evolving","ep":11,"caldera":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":64,"results":{"wins":0,"draws":1,"losses":63,"clean_games":18,"clean_kills":0,"under20":11,"falls":1907,"friendly":0,"alive":525,"steps":22598,"best":0,"left":0,"right":0,"solo":{"timeouts":4,"invalid":0,"faults_total":4,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":16.416,"first_ms":52.369,"cpu_ms":9573.122999999998,"fault_games":4},"enemy":{"timeouts":233,"invalid":0,"faults_total":233,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":16.409,"first_ms":79.315,"cpu_ms":322413.6189999993,"fault_games":45}},"replay":"replays/11_doubao.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":26,"clean_kills":0,"under20":11,"falls":1916,"friendly":0,"alive":516,"steps":22621,"best":0,"left":0,"right":0,"solo":{"timeouts":4,"invalid":0,"faults_total":4,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":15.982,"first_ms":44.04,"cpu_ms":8612.734999999999,"fault_games":4},"enemy":{"timeouts":183,"invalid":0,"faults_total":183,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":16.44,"first_ms":60.306,"cpu_ms":303341.52399999957,"fault_games":38}},"replay":"replays/11_doubao.html#3"},"paired_replay":"replays/11_doubao.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":64,"results":{"wins":0,"draws":0,"losses":64,"clean_games":12,"clean_kills":32,"under20":0,"falls":586,"friendly":4,"alive":3246,"steps":25497,"best":27,"left":63,"right":69,"solo":{"timeouts":13,"invalid":0,"faults_total":13,"kills":132,"k_fall":2,"k_dart":74,"k_slash":56,"retired":0,"peak_ms":16.625,"first_ms":57.323,"cpu_ms":14995.139000000001,"fault_games":13},"enemy":{"timeouts":480,"invalid":0,"faults_total":480,"kills":66,"k_fall":1,"k_dart":53,"k_slash":12,"retired":0,"peak_ms":31.848,"first_ms":74.015,"cpu_ms":969698.0669999975,"fault_games":52}},"replay":"replays/11_doubao.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":5,"clean_kills":14,"under20":0,"falls":640,"friendly":11,"alive":3220,"steps":25715,"best":13,"left":53,"right":44,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":97,"k_fall":8,"k_dart":76,"k_slash":13,"retired":0,"peak_ms":16.686,"first_ms":44.652,"cpu_ms":16622.989,"fault_games":7},"enemy":{"timeouts":509,"invalid":0,"faults_total":509,"kills":73,"k_fall":0,"k_dart":63,"k_slash":10,"retired":0,"peak_ms":31.782,"first_ms":75.084,"cpu_ms":992464.8499999994,"fault_games":59}},"replay":"replays/11_doubao.html#5"},"paired_replay":"replays/11_doubao.html#6"}},{"key":"12_astra","name":"GPT-6.2 Astra","ep":12,"caldera":{"games":64,"seed":1,"clones":38,"limited":995,"telemetry_games":64,"results":{"wins":46,"draws":0,"losses":18,"clean_games":10,"clean_kills":69,"under20":17,"falls":1718,"friendly":35,"alive":170,"steps":24389,"best":15,"left":232,"right":277,"solo":{"timeouts":4,"invalid":0,"faults_total":4,"kills":509,"k_fall":5,"k_dart":501,"k_slash":3,"retired":0,"peak_ms":20.035,"first_ms":106.856,"cpu_ms":40222.980999999985,"fault_games":4},"enemy":{"timeouts":266,"invalid":0,"faults_total":266,"kills":52,"k_fall":2,"k_dart":43,"k_slash":7,"retired":0,"peak_ms":32.061,"first_ms":72.672,"cpu_ms":259864.10400000037,"fault_games":54}},"replay":"replays/12_astra.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":48,"draws":0,"losses":16,"clean_games":10,"clean_kills":85,"under20":17,"falls":1715,"friendly":29,"alive":135,"steps":24685,"best":15,"left":286,"right":267,"solo":{"timeouts":13,"invalid":0,"faults_total":13,"kills":553,"k_fall":6,"k_dart":544,"k_slash":3,"retired":0,"peak_ms":21.351,"first_ms":73.034,"cpu_ms":36451.662,"fault_games":13},"enemy":{"timeouts":301,"invalid":0,"faults_total":301,"kills":45,"k_fall":1,"k_dart":37,"k_slash":7,"retired":0,"peak_ms":16.488,"first_ms":73.213,"cpu_ms":259131.06900000002,"fault_games":54}},"replay":"replays/12_astra.html#3"},"paired_replay":"replays/12_astra.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":2221,"telemetry_games":64,"results":{"wins":44,"draws":0,"losses":20,"clean_games":9,"clean_kills":106,"under20":0,"falls":2828,"friendly":63,"alive":266,"steps":30949,"best":21,"left":420,"right":391,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":811,"k_fall":5,"k_dart":799,"k_slash":7,"retired":0,"peak_ms":20.163,"first_ms":130.296,"cpu_ms":58657.88499999998,"fault_games":7},"enemy":{"timeouts":433,"invalid":0,"faults_total":433,"kills":83,"k_fall":1,"k_dart":70,"k_slash":12,"retired":0,"peak_ms":17.253,"first_ms":60.719,"cpu_ms":710311.6479999998,"fault_games":55}},"replay":"replays/12_astra.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":45,"draws":0,"losses":19,"clean_games":8,"clean_kills":101,"under20":0,"falls":2721,"friendly":78,"alive":293,"steps":31537,"best":26,"left":427,"right":449,"solo":{"timeouts":29,"invalid":0,"faults_total":29,"kills":876,"k_fall":9,"k_dart":862,"k_slash":5,"retired":0,"peak_ms":21.387,"first_ms":119.867,"cpu_ms":61122.212999999996,"fault_games":22},"enemy":{"timeouts":545,"invalid":0,"faults_total":545,"kills":97,"k_fall":1,"k_dart":80,"k_slash":16,"retired":0,"peak_ms":17.331,"first_ms":75.094,"cpu_ms":733306.8830000012,"fault_games":52}},"replay":"replays/12_astra.html#5"},"paired_replay":"replays/12_astra.html#6"}},{"key":"12_fable","name":"Claude Fable 5.2","ep":12,"caldera":{"games":64,"seed":1,"clones":38,"limited":1,"telemetry_games":64,"results":{"wins":64,"draws":0,"losses":0,"clean_games":22,"clean_kills":13,"under20":6,"falls":2393,"friendly":0,"alive":0,"steps":31824,"best":2,"left":17,"right":22,"solo":{"timeouts":8,"invalid":0,"faults_total":8,"kills":39,"k_fall":0,"k_dart":39,"k_slash":0,"retired":0,"peak_ms":16.835,"first_ms":43.919,"cpu_ms":29947.942000000006,"fault_games":8},"enemy":{"timeouts":223,"invalid":0,"faults_total":223,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":31.526,"first_ms":74.259,"cpu_ms":306185.4849999996,"fault_games":42}},"replay":"replays/12_fable.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":64,"draws":0,"losses":0,"clean_games":12,"clean_kills":3,"under20":7,"falls":2397,"friendly":0,"alive":0,"steps":31705,"best":2,"left":19,"right":16,"solo":{"timeouts":8,"invalid":0,"faults_total":8,"kills":35,"k_fall":0,"k_dart":35,"k_slash":0,"retired":0,"peak_ms":17.407,"first_ms":63.849,"cpu_ms":29782.87599999999,"fault_games":8},"enemy":{"timeouts":275,"invalid":0,"faults_total":275,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":16.393,"first_ms":74.078,"cpu_ms":310205.4360000005,"fault_games":51}},"replay":"replays/12_fable.html#3"},"paired_replay":"replays/12_fable.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":1479,"telemetry_games":64,"results":{"wins":40,"draws":0,"losses":24,"clean_games":11,"clean_kills":31,"under20":0,"falls":3261,"friendly":10,"alive":516,"steps":37279,"best":11,"left":116,"right":65,"solo":{"timeouts":9,"invalid":0,"faults_total":9,"kills":181,"k_fall":0,"k_dart":180,"k_slash":1,"retired":0,"peak_ms":17.362,"first_ms":48.598,"cpu_ms":60204.06399999999,"fault_games":9},"enemy":{"timeouts":476,"invalid":0,"faults_total":476,"kills":34,"k_fall":0,"k_dart":33,"k_slash":1,"retired":0,"peak_ms":16.671,"first_ms":90.851,"cpu_ms":879828.1079999997,"fault_games":53}},"replay":"replays/12_fable.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":43,"draws":0,"losses":21,"clean_games":6,"clean_kills":13,"under20":0,"falls":3502,"friendly":9,"alive":264,"steps":39143,"best":16,"left":89,"right":104,"solo":{"timeouts":11,"invalid":0,"faults_total":11,"kills":193,"k_fall":1,"k_dart":190,"k_slash":2,"retired":0,"peak_ms":18.359,"first_ms":63.856,"cpu_ms":64936.165,"fault_games":11},"enemy":{"timeouts":485,"invalid":0,"faults_total":485,"kills":29,"k_fall":0,"k_dart":28,"k_slash":1,"retired":0,"peak_ms":16.857,"first_ms":75.756,"cpu_ms":901943.745999999,"fault_games":58}},"replay":"replays/12_fable.html#5"},"paired_replay":"replays/12_fable.html#6"}},{"key":"12_opus","name":"Claude Opus 5.5","ep":12,"caldera":{"games":64,"seed":1,"clones":38,"limited":9622,"telemetry_games":64,"results":{"wins":60,"draws":0,"losses":4,"clean_games":9,"clean_kills":6,"under20":6,"falls":2313,"friendly":1,"alive":53,"steps":34183,"best":5,"left":34,"right":31,"solo":{"timeouts":5,"invalid":0,"faults_total":5,"kills":65,"k_fall":0,"k_dart":64,"k_slash":1,"retired":0,"peak_ms":19.274,"first_ms":62.265,"cpu_ms":91073.77899999995,"fault_games":5},"enemy":{"timeouts":273,"invalid":0,"faults_total":273,"kills":5,"k_fall":0,"k_dart":4,"k_slash":1,"retired":0,"peak_ms":31.56,"first_ms":78.136,"cpu_ms":370793.751,"fault_games":55}},"replay":"replays/12_opus.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":60,"draws":0,"losses":4,"clean_games":7,"clean_kills":4,"under20":7,"falls":2332,"friendly":1,"alive":18,"steps":34946,"best":9,"left":51,"right":30,"solo":{"timeouts":4,"invalid":0,"faults_total":4,"kills":81,"k_fall":6,"k_dart":72,"k_slash":3,"retired":0,"peak_ms":19.494,"first_ms":62.701,"cpu_ms":92853.598,"fault_games":4},"enemy":{"timeouts":300,"invalid":0,"faults_total":300,"kills":5,"k_fall":1,"k_dart":3,"k_slash":1,"retired":0,"peak_ms":16.415,"first_ms":75.698,"cpu_ms":381291.1310000013,"fault_games":57}},"replay":"replays/12_opus.html#3"},"paired_replay":"replays/12_opus.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":18497,"telemetry_games":64,"results":{"wins":18,"draws":0,"losses":46,"clean_games":11,"clean_kills":16,"under20":0,"falls":2593,"friendly":32,"alive":1186,"steps":33664,"best":9,"left":51,"right":106,"solo":{"timeouts":5,"invalid":0,"faults_total":5,"kills":157,"k_fall":6,"k_dart":143,"k_slash":8,"retired":0,"peak_ms":19.371,"first_ms":63.388,"cpu_ms":107725.36299999998,"fault_games":5},"enemy":{"timeouts":472,"invalid":0,"faults_total":472,"kills":74,"k_fall":2,"k_dart":67,"k_slash":5,"retired":0,"peak_ms":32.224,"first_ms":74.868,"cpu_ms":1035174.5309999995,"fault_games":53}},"replay":"replays/12_opus.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":21,"draws":0,"losses":43,"clean_games":6,"clean_kills":7,"under20":0,"falls":2493,"friendly":45,"alive":1217,"steps":34086,"best":10,"left":111,"right":102,"solo":{"timeouts":145,"invalid":0,"faults_total":148,"kills":213,"k_fall":5,"k_dart":200,"k_slash":8,"retired":3,"peak_ms":23.005,"first_ms":48.872,"cpu_ms":137360.14699999994,"fault_games":31},"enemy":{"timeouts":448,"invalid":0,"faults_total":448,"kills":87,"k_fall":2,"k_dart":76,"k_slash":9,"retired":0,"peak_ms":32.289,"first_ms":75.241,"cpu_ms":1072353.568999998,"fault_games":54}},"replay":"replays/12_opus.html#5"},"paired_replay":"replays/12_opus.html#6"}},{"key":"12_carbon","name":"Gemini 4 Carbon","ep":12,"caldera":{"games":64,"seed":1,"clones":38,"limited":452,"telemetry_games":64,"results":{"wins":14,"draws":0,"losses":50,"clean_games":6,"clean_kills":25,"under20":3,"falls":1318,"friendly":35,"alive":727,"steps":19625,"best":23,"left":150,"right":202,"solo":{"timeouts":5,"invalid":0,"faults_total":5,"kills":352,"k_fall":2,"k_dart":348,"k_slash":2,"retired":0,"peak_ms":18.897,"first_ms":93.522,"cpu_ms":34098.366,"fault_games":5},"enemy":{"timeouts":266,"invalid":0,"faults_total":266,"kills":85,"k_fall":1,"k_dart":77,"k_slash":7,"retired":0,"peak_ms":16.635,"first_ms":90.354,"cpu_ms":247027.5179999998,"fault_games":58}},"replay":"replays/12_carbon.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":25,"draws":0,"losses":39,"clean_games":26,"clean_kills":90,"under20":3,"falls":1450,"friendly":41,"alive":621,"steps":20828,"best":18,"left":154,"right":166,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":320,"k_fall":3,"k_dart":316,"k_slash":1,"retired":0,"peak_ms":18.026,"first_ms":106.291,"cpu_ms":30109.615999999995,"fault_games":7},"enemy":{"timeouts":228,"invalid":0,"faults_total":228,"kills":80,"k_fall":1,"k_dart":76,"k_slash":3,"retired":0,"peak_ms":16.49,"first_ms":75.27,"cpu_ms":245854.1389999997,"fault_games":38}},"replay":"replays/12_carbon.html#3"},"paired_replay":"replays/12_carbon.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":10700,"telemetry_games":64,"results":{"wins":20,"draws":0,"losses":44,"clean_games":13,"clean_kills":125,"under20":0,"falls":1975,"friendly":42,"alive":1360,"steps":25104,"best":26,"left":295,"right":296,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":591,"k_fall":3,"k_dart":582,"k_slash":6,"retired":0,"peak_ms":19.36,"first_ms":101.656,"cpu_ms":63961.56799999997,"fault_games":7},"enemy":{"timeouts":398,"invalid":0,"faults_total":398,"kills":85,"k_fall":0,"k_dart":77,"k_slash":8,"retired":0,"peak_ms":31.816,"first_ms":76.155,"cpu_ms":740565.5660000007,"fault_games":50}},"replay":"replays/12_carbon.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":16,"draws":0,"losses":48,"clean_games":10,"clean_kills":95,"under20":0,"falls":2012,"friendly":41,"alive":1298,"steps":24735,"best":32,"left":346,"right":271,"solo":{"timeouts":8,"invalid":0,"faults_total":8,"kills":617,"k_fall":3,"k_dart":614,"k_slash":0,"retired":0,"peak_ms":32.686,"first_ms":104.545,"cpu_ms":59519.61999999997,"fault_games":8},"enemy":{"timeouts":499,"invalid":0,"faults_total":499,"kills":88,"k_fall":1,"k_dart":82,"k_slash":5,"retired":0,"peak_ms":32.199,"first_ms":75.767,"cpu_ms":709782.3810000021,"fault_games":54}},"replay":"replays/12_carbon.html#5"},"paired_replay":"replays/12_carbon.html#6"}},{"key":"12_sol","name":"GPT-6.2 Sol","ep":12,"caldera":{"games":64,"seed":1,"clones":38,"limited":3923,"telemetry_games":64,"results":{"wins":15,"draws":0,"losses":49,"clean_games":17,"clean_kills":178,"under20":9,"falls":542,"friendly":74,"alive":849,"steps":18352,"best":35,"left":470,"right":497,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":967,"k_fall":24,"k_dart":929,"k_slash":14,"retired":0,"peak_ms":20.328,"first_ms":110.345,"cpu_ms":50732.278,"fault_games":7},"enemy":{"timeouts":256,"invalid":0,"faults_total":256,"kills":122,"k_fall":6,"k_dart":100,"k_slash":16,"retired":0,"peak_ms":31.605,"first_ms":74.735,"cpu_ms":243024.52400000003,"fault_games":47}},"replay":"replays/12_sol.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":14,"draws":0,"losses":50,"clean_games":15,"clean_kills":146,"under20":9,"falls":563,"friendly":75,"alive":910,"steps":17839,"best":30,"left":399,"right":485,"solo":{"timeouts":14,"invalid":0,"faults_total":14,"kills":884,"k_fall":10,"k_dart":862,"k_slash":12,"retired":0,"peak_ms":24.846,"first_ms":146.409,"cpu_ms":57709.330000000016,"fault_games":13},"enemy":{"timeouts":273,"invalid":0,"faults_total":273,"kills":125,"k_fall":1,"k_dart":99,"k_slash":25,"retired":0,"peak_ms":16.664,"first_ms":75.665,"cpu_ms":246932.05099999922,"fault_games":48}},"replay":"replays/12_sol.html#3"},"paired_replay":"replays/12_sol.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":7624,"telemetry_games":64,"results":{"wins":3,"draws":0,"losses":61,"clean_games":11,"clean_kills":263,"under20":0,"falls":486,"friendly":80,"alive":2150,"steps":14430,"best":55,"left":588,"right":664,"solo":{"timeouts":6,"invalid":0,"faults_total":6,"kills":1252,"k_fall":24,"k_dart":1211,"k_slash":17,"retired":0,"peak_ms":20.31,"first_ms":246.074,"cpu_ms":59077.89200000001,"fault_games":6},"enemy":{"timeouts":410,"invalid":0,"faults_total":410,"kills":139,"k_fall":0,"k_dart":116,"k_slash":23,"retired":0,"peak_ms":47.87,"first_ms":74.905,"cpu_ms":527617.4010000012,"fault_games":53}},"replay":"replays/12_sol.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":0,"clean_kills":0,"under20":0,"falls":488,"friendly":10,"alive":3389,"steps":11518,"best":39,"left":8,"right":73,"solo":{"timeouts":1265,"invalid":0,"faults_total":1326,"kills":81,"k_fall":0,"k_dart":81,"k_slash":0,"retired":61,"peak_ms":33.159,"first_ms":233.08,"cpu_ms":39554.66000000002,"fault_games":64},"enemy":{"timeouts":502,"invalid":0,"faults_total":502,"kills":73,"k_fall":0,"k_dart":68,"k_slash":5,"retired":0,"peak_ms":16.93,"first_ms":74.188,"cpu_ms":485549.4520000001,"fault_games":58}},"replay":"replays/12_sol.html#5"},"paired_replay":"replays/12_sol.html#6"}},{"key":"12_hydrogen","name":"Gemini 4 Hydrogen","ep":12,"caldera":{"games":64,"seed":1,"clones":38,"limited":1,"telemetry_games":64,"results":{"wins":10,"draws":0,"losses":54,"clean_games":21,"clean_kills":189,"under20":8,"falls":641,"friendly":59,"alive":988,"steps":19169,"best":31,"left":394,"right":350,"solo":{"timeouts":3,"invalid":0,"faults_total":3,"kills":744,"k_fall":14,"k_dart":694,"k_slash":36,"retired":0,"peak_ms":19.634,"first_ms":70.875,"cpu_ms":36523.95400000002,"fault_games":3},"enemy":{"timeouts":196,"invalid":0,"faults_total":196,"kills":112,"k_fall":3,"k_dart":97,"k_slash":12,"retired":0,"peak_ms":31.557,"first_ms":74.635,"cpu_ms":255727.2629999997,"fault_games":43}},"replay":"replays/12_hydrogen.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":13,"draws":0,"losses":51,"clean_games":18,"clean_kills":105,"under20":8,"falls":670,"friendly":37,"alive":990,"steps":19324,"best":30,"left":401,"right":334,"solo":{"timeouts":5,"invalid":0,"faults_total":5,"kills":735,"k_fall":12,"k_dart":705,"k_slash":18,"retired":0,"peak_ms":18.979,"first_ms":101.716,"cpu_ms":38737.167000000016,"fault_games":5},"enemy":{"timeouts":263,"invalid":0,"faults_total":263,"kills":88,"k_fall":6,"k_dart":75,"k_slash":7,"retired":0,"peak_ms":16.347,"first_ms":74.892,"cpu_ms":261283.50499999992,"fault_games":45}},"replay":"replays/12_hydrogen.html#3"},"paired_replay":"replays/12_hydrogen.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":81,"telemetry_games":64,"results":{"wins":4,"draws":0,"losses":60,"clean_games":6,"clean_kills":157,"under20":0,"falls":691,"friendly":76,"alive":2070,"steps":19196,"best":48,"left":549,"right":582,"solo":{"timeouts":13,"invalid":0,"faults_total":13,"kills":1131,"k_fall":14,"k_dart":1078,"k_slash":39,"retired":0,"peak_ms":20.007,"first_ms":97.219,"cpu_ms":56313.683,"fault_games":13},"enemy":{"timeouts":462,"invalid":0,"faults_total":462,"kills":134,"k_fall":2,"k_dart":113,"k_slash":19,"retired":0,"peak_ms":17.321,"first_ms":74.261,"cpu_ms":685813.5330000004,"fault_games":58}},"replay":"replays/12_hydrogen.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":5,"draws":0,"losses":59,"clean_games":14,"clean_kills":335,"under20":0,"falls":743,"friendly":74,"alive":1966,"steps":20122,"best":43,"left":643,"right":542,"solo":{"timeouts":11,"invalid":0,"faults_total":11,"kills":1185,"k_fall":18,"k_dart":1129,"k_slash":38,"retired":0,"peak_ms":20.034,"first_ms":82.441,"cpu_ms":57790.00699999998,"fault_games":11},"enemy":{"timeouts":395,"invalid":0,"faults_total":395,"kills":133,"k_fall":2,"k_dart":116,"k_slash":15,"retired":0,"peak_ms":31.634,"first_ms":75.04,"cpu_ms":696705.9119999986,"fault_games":49}},"replay":"replays/12_hydrogen.html#5"},"paired_replay":"replays/12_hydrogen.html#6"}},{"key":"12_grok","name":"Grok 4.7","ep":12,"caldera":{"games":64,"seed":1,"clones":38,"limited":963,"telemetry_games":64,"results":{"wins":46,"draws":1,"losses":17,"clean_games":12,"clean_kills":7,"under20":30,"falls":2251,"friendly":3,"alive":132,"steps":31616,"best":5,"left":34,"right":12,"solo":{"timeouts":8,"invalid":0,"faults_total":8,"kills":46,"k_fall":0,"k_dart":45,"k_slash":1,"retired":0,"peak_ms":20.34,"first_ms":48.082,"cpu_ms":66974.43199999999,"fault_games":8},"enemy":{"timeouts":313,"invalid":0,"faults_total":313,"kills":9,"k_fall":3,"k_dart":6,"k_slash":0,"retired":0,"peak_ms":31.571,"first_ms":59.741,"cpu_ms":307132.07800000004,"fault_games":52}},"replay":"replays/12_grok.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":42,"draws":1,"losses":21,"clean_games":10,"clean_kills":10,"under20":29,"falls":2236,"friendly":6,"alive":124,"steps":30154,"best":5,"left":47,"right":19,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":66,"k_fall":0,"k_dart":62,"k_slash":4,"retired":0,"peak_ms":20.94,"first_ms":48.884,"cpu_ms":67718.642,"fault_games":7},"enemy":{"timeouts":324,"invalid":0,"faults_total":324,"kills":22,"k_fall":1,"k_dart":21,"k_slash":0,"retired":0,"peak_ms":16.042,"first_ms":73.972,"cpu_ms":305167.88600000046,"fault_games":54}},"replay":"replays/12_grok.html#3"},"paired_replay":"replays/12_grok.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":16215,"telemetry_games":64,"results":{"wins":1,"draws":0,"losses":63,"clean_games":10,"clean_kills":53,"under20":0,"falls":2231,"friendly":51,"alive":1351,"steps":24184,"best":16,"left":199,"right":136,"solo":{"timeouts":5,"invalid":0,"faults_total":5,"kills":335,"k_fall":3,"k_dart":331,"k_slash":1,"retired":0,"peak_ms":20.555,"first_ms":47.467,"cpu_ms":99762.01000000001,"fault_games":5},"enemy":{"timeouts":458,"invalid":0,"faults_total":458,"kills":92,"k_fall":0,"k_dart":84,"k_slash":8,"retired":0,"peak_ms":16.676,"first_ms":74.84,"cpu_ms":795007.9070000021,"fault_games":54}},"replay":"replays/12_grok.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":4,"draws":0,"losses":60,"clean_games":0,"clean_kills":0,"under20":0,"falls":1779,"friendly":33,"alive":1862,"steps":23792,"best":23,"left":137,"right":157,"solo":{"timeouts":736,"invalid":0,"faults_total":753,"kills":294,"k_fall":4,"k_dart":289,"k_slash":1,"retired":17,"peak_ms":27.475,"first_ms":53.682,"cpu_ms":107727.901,"fault_games":63},"enemy":{"timeouts":407,"invalid":0,"faults_total":407,"kills":81,"k_fall":4,"k_dart":66,"k_slash":11,"retired":0,"peak_ms":31.833,"first_ms":76.106,"cpu_ms":758518.0269999998,"fault_games":55}},"replay":"replays/12_grok.html#5"},"paired_replay":"replays/12_grok.html#6"}},{"key":"12_glm","name":"GLM 5.3","ep":12,"caldera":{"games":64,"seed":1,"clones":38,"limited":4598,"telemetry_games":64,"results":{"wins":28,"draws":0,"losses":36,"clean_games":24,"clean_kills":39,"under20":17,"falls":2158,"friendly":5,"alive":148,"steps":17179,"best":5,"left":63,"right":58,"solo":{"timeouts":4,"invalid":0,"faults_total":4,"kills":121,"k_fall":6,"k_dart":89,"k_slash":26,"retired":0,"peak_ms":18.881,"first_ms":46.5,"cpu_ms":30461.265999999992,"fault_games":4},"enemy":{"timeouts":231,"invalid":0,"faults_total":231,"kills":40,"k_fall":0,"k_dart":37,"k_slash":3,"retired":0,"peak_ms":31.355,"first_ms":74.711,"cpu_ms":183171.73599999998,"fault_games":40}},"replay":"replays/12_glm.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":15,"draws":0,"losses":49,"clean_games":22,"clean_kills":18,"under20":16,"falls":1902,"friendly":5,"alive":424,"steps":13685,"best":5,"left":43,"right":58,"solo":{"timeouts":6,"invalid":0,"faults_total":6,"kills":101,"k_fall":2,"k_dart":78,"k_slash":21,"retired":0,"peak_ms":20.822,"first_ms":48.902,"cpu_ms":30514.981000000007,"fault_games":6},"enemy":{"timeouts":250,"invalid":0,"faults_total":250,"kills":46,"k_fall":1,"k_dart":43,"k_slash":2,"retired":0,"peak_ms":47.187,"first_ms":60.802,"cpu_ms":168423.23299999977,"fault_games":42}},"replay":"replays/12_glm.html#3"},"paired_replay":"replays/12_glm.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":20433,"telemetry_games":64,"results":{"wins":3,"draws":0,"losses":61,"clean_games":9,"clean_kills":62,"under20":0,"falls":1130,"friendly":20,"alive":2449,"steps":21376,"best":22,"left":146,"right":223,"solo":{"timeouts":5,"invalid":0,"faults_total":5,"kills":369,"k_fall":9,"k_dart":287,"k_slash":73,"retired":0,"peak_ms":19.476,"first_ms":47.452,"cpu_ms":64161.87300000002,"fault_games":5},"enemy":{"timeouts":435,"invalid":0,"faults_total":435,"kills":70,"k_fall":0,"k_dart":46,"k_slash":24,"retired":0,"peak_ms":16.746,"first_ms":74.166,"cpu_ms":805018.8610000013,"fault_games":55}},"replay":"replays/12_glm.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":0,"clean_kills":0,"under20":0,"falls":1406,"friendly":0,"alive":2562,"steps":26344,"best":0,"left":0,"right":0,"solo":{"timeouts":1271,"invalid":0,"faults_total":1334,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":63,"peak_ms":29.539,"first_ms":57.819,"cpu_ms":29880.451999999983,"fault_games":64},"enemy":{"timeouts":490,"invalid":0,"faults_total":490,"kills":0,"k_fall":0,"k_dart":0,"k_slash":0,"retired":0,"peak_ms":31.874,"first_ms":75.102,"cpu_ms":977273.1180000004,"fault_games":58}},"replay":"replays/12_glm.html#5"},"paired_replay":"replays/12_glm.html#6"}},{"key":"12_deepseek","name":"DeepSeek V4.1 Flash","ep":12,"caldera":{"games":64,"seed":1,"clones":38,"limited":5,"telemetry_games":64,"results":{"wins":53,"draws":1,"losses":10,"clean_games":8,"clean_kills":5,"under20":23,"falls":2363,"friendly":0,"alive":18,"steps":37179,"best":3,"left":28,"right":23,"solo":{"timeouts":9,"invalid":0,"faults_total":9,"kills":51,"k_fall":0,"k_dart":39,"k_slash":12,"retired":0,"peak_ms":18.622,"first_ms":60.113,"cpu_ms":62318.74900000001,"fault_games":9},"enemy":{"timeouts":269,"invalid":0,"faults_total":269,"kills":11,"k_fall":0,"k_dart":7,"k_slash":4,"retired":0,"peak_ms":31.547,"first_ms":75.173,"cpu_ms":367346.5490000006,"fault_games":55}},"replay":"replays/12_deepseek.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":55,"draws":0,"losses":9,"clean_games":8,"clean_kills":6,"under20":21,"falls":2386,"friendly":0,"alive":14,"steps":37164,"best":3,"left":17,"right":15,"solo":{"timeouts":15,"invalid":0,"faults_total":15,"kills":32,"k_fall":0,"k_dart":27,"k_slash":5,"retired":0,"peak_ms":19.41,"first_ms":46.272,"cpu_ms":62543.759000000005,"fault_games":15},"enemy":{"timeouts":342,"invalid":0,"faults_total":342,"kills":8,"k_fall":0,"k_dart":8,"k_slash":0,"retired":0,"peak_ms":16.405,"first_ms":74.064,"cpu_ms":365471.71699999954,"fault_games":56}},"replay":"replays/12_deepseek.html#3"},"paired_replay":"replays/12_deepseek.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":18464,"telemetry_games":64,"results":{"wins":31,"draws":0,"losses":33,"clean_games":4,"clean_kills":0,"under20":0,"falls":2520,"friendly":9,"alive":1368,"steps":31900,"best":10,"left":67,"right":4,"solo":{"timeouts":5,"invalid":0,"faults_total":5,"kills":71,"k_fall":0,"k_dart":36,"k_slash":35,"retired":0,"peak_ms":20.526,"first_ms":48.094,"cpu_ms":116208.63399999996,"fault_games":5},"enemy":{"timeouts":498,"invalid":0,"faults_total":498,"kills":40,"k_fall":0,"k_dart":28,"k_slash":12,"retired":0,"peak_ms":31.834,"first_ms":75.474,"cpu_ms":918807.8250000018,"fault_games":60}},"replay":"replays/12_deepseek.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":7,"draws":0,"losses":57,"clean_games":6,"clean_kills":1,"under20":0,"falls":2130,"friendly":10,"alive":1733,"steps":28043,"best":10,"left":58,"right":37,"solo":{"timeouts":17,"invalid":0,"faults_total":17,"kills":95,"k_fall":0,"k_dart":52,"k_slash":43,"retired":0,"peak_ms":25.22,"first_ms":63.763,"cpu_ms":131445.33399999997,"fault_games":15},"enemy":{"timeouts":525,"invalid":0,"faults_total":525,"kills":63,"k_fall":0,"k_dart":44,"k_slash":19,"retired":0,"peak_ms":31.738,"first_ms":76.625,"cpu_ms":884544.7189999996,"fault_games":57}},"replay":"replays/12_deepseek.html#5"},"paired_replay":"replays/12_deepseek.html#6"}},{"key":"12_kimi","name":"Kimi K3.1 Pro","ep":12,"caldera":{"games":64,"seed":1,"clones":38,"limited":3144,"telemetry_games":64,"results":{"wins":0,"draws":0,"losses":64,"clean_games":27,"clean_kills":60,"under20":15,"falls":1057,"friendly":22,"alive":1167,"steps":12404,"best":11,"left":91,"right":95,"solo":{"timeouts":7,"invalid":0,"faults_total":7,"kills":186,"k_fall":0,"k_dart":186,"k_slash":0,"retired":0,"peak_ms":18.744,"first_ms":62.262,"cpu_ms":30529.573999999993,"fault_games":7},"enemy":{"timeouts":183,"invalid":0,"faults_total":183,"kills":84,"k_fall":0,"k_dart":84,"k_slash":0,"retired":0,"peak_ms":31.666,"first_ms":59.665,"cpu_ms":196998.19700000048,"fault_games":36}},"replay":"replays/12_kimi.html#1","control":{"games":64,"seed":1,"clones":38,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":18,"clean_kills":38,"under20":15,"falls":1006,"friendly":15,"alive":1272,"steps":11760,"best":9,"left":74,"right":65,"solo":{"timeouts":6,"invalid":0,"faults_total":6,"kills":139,"k_fall":0,"k_dart":139,"k_slash":0,"retired":0,"peak_ms":19.81,"first_ms":60.646,"cpu_ms":31862.733,"fault_games":6},"enemy":{"timeouts":261,"invalid":0,"faults_total":261,"kills":78,"k_fall":0,"k_dart":76,"k_slash":2,"retired":0,"peak_ms":31.589,"first_ms":73.384,"cpu_ms":199892.89099999986,"fault_games":46}},"replay":"replays/12_kimi.html#3"},"paired_replay":"replays/12_kimi.html#4"},"rim":{"games":64,"seed":1,"clones":62,"limited":9696,"telemetry_games":64,"results":{"wins":1,"draws":0,"losses":63,"clean_games":7,"clean_kills":46,"under20":0,"falls":962,"friendly":8,"alive":2535,"steps":12284,"best":28,"left":166,"right":297,"solo":{"timeouts":6,"invalid":0,"faults_total":6,"kills":463,"k_fall":1,"k_dart":462,"k_slash":0,"retired":0,"peak_ms":18.839,"first_ms":61.792,"cpu_ms":36018.72400000001,"fault_games":6},"enemy":{"timeouts":490,"invalid":0,"faults_total":490,"kills":70,"k_fall":0,"k_dart":68,"k_slash":2,"retired":0,"peak_ms":31.812,"first_ms":91.257,"cpu_ms":485407.41900000075,"fault_games":57}},"replay":"replays/12_kimi.html#2","control":{"games":64,"seed":1,"clones":62,"limited":0,"telemetry_games":0,"results":{"wins":0,"draws":0,"losses":64,"clean_games":10,"clean_kills":79,"under20":0,"falls":925,"friendly":22,"alive":2511,"steps":11023,"best":23,"left":264,"right":246,"solo":{"timeouts":87,"invalid":0,"faults_total":89,"kills":510,"k_fall":5,"k_dart":488,"k_slash":17,"retired":2,"peak_ms":22.648,"first_ms":50.465,"cpu_ms":44357.336999999985,"fault_games":22},"enemy":{"timeouts":431,"invalid":0,"faults_total":431,"kills":77,"k_fall":0,"k_dart":68,"k_slash":9,"retired":0,"peak_ms":17.201,"first_ms":74.914,"cpu_ms":443527.87600000075,"fault_games":51}},"replay":"replays/12_kimi.html#5"},"paired_replay":"replays/12_kimi.html#6"}}],"preview":false};
+const $=id=>document.getElementById(id);
+const fields=["all","caldera","rim"];
+const titles={all:"双图总榜",caldera:"火山口",rim:"环火台"};
+const entries=board.entries;
+const num=value=>Number(value).toLocaleString("en-US",{maximumFractionDigits:0});
+const percent=v=>(v*100).toFixed(1)+"%";
+const episode=e=>e.ep===11?"第 11 集 · 个人版":"第 12 集 · 团队版";
+const accent={all:"var(--mint)",caldera:"var(--hot)",rim:"var(--cool)"};
+const el=(name,text,cls)=>{
+  const element=document.createElement(name);
+  if(text!==undefined)element.textContent=text;
+  if(cls)element.className=cls;
+  return element;
+};
+let selected="all";
+let comparing=false;
+const hasControls=entries.some(e=>e.caldera.control||e.rim.control);
+const metrics=[
+  {key:"kills",name:"击杀",direction:1,order:"击杀增加最多"},
+  {key:"timeouts",name:"超时次数",direction:-1,order:"超时减少最多"},
+  {key:"retired",name:"停机数",direction:-1,order:"停机减少最多"},
+];
+function revision(stages){
+  if(!stages.every(v=>v.control))return null;
+  return Object.fromEntries(metrics.map(({key})=>{
+    const before=stages.reduce((n,v)=>n+v.control.results.solo[key],0);
+    const after=stages.reduce((n,v)=>n+v.results.solo[key],0);
+    return [key,{before,after,change:after-before}];
+  }));
+}
+const totals={};
+function collect(e,field){
+  const stages=field==="all"?[e.caldera,e.rim]:[e[field]];
+  const sum=fn=>stages.reduce((s,k)=>s+fn(k),0);
+  const stat=key=>sum(k=>k.results[key]);
+  const role=(side,key)=>sum(k=>k.results[side][key]);
+  const games=sum(k=>k.games), kills=role("solo","kills"), wins=stat("wins");
+  return {e,stages,games,kills,wins,rate:wins/games,average:kills/games,role,stat,revision:revision(stages),
+    caldera:field==="all"?e.caldera.results.solo.kills:stat("left"),
+    rim:field==="all"?e.rim.results.solo.kills:stat("right"),
+    losses:stat("losses"),draws:stat("draws"),
+    best:Math.max(...stages.map(k=>k.results.best)),
+    solo:role("solo","timeouts"),enemy:role("enemy","timeouts"),
+    stopped:role("solo","retired"),enemyStopped:role("enemy","retired"),
+    clean:role("solo","fault_games")===0,both:stat("clean_games")===games,
+    limited:sum(k=>k.limited),telemetry:sum(k=>k.telemetry_games)};
+}
+function init(){
+  $("trial").hidden=!board.preview;
+  if(board.preview) document.title="试赛检查 · "+document.title;
+  for(const field of fields){
+    const ordered=entries.map(e=>collect(e,field)).sort((a,b)=>b.kills-a.kills);
+    ordered.forEach((s,i)=>{s.rank=i>0&&ordered[i-1].kills===s.kills?ordered[i-1].rank:i+1});
+    totals[field]=ordered;
+    const leaders=ordered.filter(v=>v.rank===1);
+    const winner=leaders[0];
+    const b=document.querySelector('[data-field="'+field+'"]');
+    const name=el("div");
+    if(leaders.length===1){
+      name.append(el("b",winner.e.name),el("small",episode(winner.e)));
+    }else{
+      name.append(el("b",leaders.length+" 份程序并列第一"),el("small","见下方名次"));
+    }
+    b.querySelector(".best").append(el("strong",num(winner.kills)),el("small","击杀 · "+(leaders.length===1?"第一名":"并列第一")),name);
+    b.title="查看"+titles[field]+"，击杀第一为 "+leaders.map(s=>s.e.name+" "+episode(s.e)).join("、");
+    b.onclick=()=>selectField(field);
+  }
+  const personal=entries.filter(e=>e.ep===11).length;
+  const games=totals.all.reduce((sum,s)=>sum+s.games,0);
+  $("meta").textContent=personal+" 份个人版　"+(entries.length-personal)+" 份团队版　共 "+num(games)+" 局";
+  if(hasControls){
+    $("modes").hidden=false;
+    const before=entries.reduce((n,e)=>n+(e.caldera.control?.games||0)+(e.rim.control?.games||0),0);
+    const label=board.preview?"修后":"正赛";
+    $("meta").textContent=personal+" 份个人版　"+(entries.length-personal)+" 份团队版　"+label+" "+num(games)+" 局 · 对照 "+num(before)+" 局";
+    $("official").textContent=label;
+    $("official").onclick=()=>setComparison(false);
+    $("compare").onclick=()=>setComparison(true);
+    for(const m of metrics){
+      const o=new Option(m.order,"delta-"+m.key);
+      o.hidden=true;$("order").append(o);
+    }
+  }
+  for(const id of ["version","result","order","issues"]) $(id).onchange=render;
+  $("search").oninput=$("minimum").oninput=render;
+  $("reset").onclick=()=>{
+    for(const id of ["search","version","result","issues","minimum"]) $(id).value="";
+    setComparison(false);selectField("all");
+  };
+  $("info").onclick=()=>{
+    $("title").textContent="计分与赛制";
+    $("inside").replaceChildren($("description").content.cloneNode(true));
+    $("inside").querySelector(".controlHelp").hidden=!hasControls;
+    showDialog();
+  };
+  $("details").onclick=e=>{
+    const box=$("details").getBoundingClientRect();
+    if(e.target===$("details")&&(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))$("details").close();
+  };
+  for(const th of document.querySelectorAll("th[data-sort]")){
+    th.querySelector("button").onclick=()=>{$("order").value=th.dataset.sort;render()};
+  }
+  selectField("all");
+}
+
+function setComparison(enabled){
+  comparing=enabled&&hasControls;
+  $("official").setAttribute("aria-pressed",String(!comparing));
+  $("compare").setAttribute("aria-pressed",String(comparing));
+  $("comparison").hidden=$("compareNote").hidden=!comparing;
+  $("ranking").hidden=comparing;
+  for(const opt of $("order").options){
+    if(opt.value.startsWith("delta-"))opt.hidden=!comparing;
+  }
+  selectField(selected);
+}
+function selectField(field){
+  selected=field;
+  $("order").value="kills";
+  for(const b of document.querySelectorAll("#leaders button"))b.setAttribute("aria-pressed",String(field===b.dataset.field));
+  $("scope").textContent=field==="all"?"双图总榜":titles[field]+"击杀榜";
+  $("ranking").style.setProperty("--accent",accent[field]);
+  $("comparison").style.setProperty("--accent",accent[field]);
+  const games=[...new Set(totals[field].map(s=>s.games))];
+  const count=games.length===1?"每份 "+games[0]+" 局":"按各自实际局数统计";
+  $("schedule").textContent=count+(board.preview?" · 试赛样本":" · 种子 1 至 32，左右换边");
+  if(comparing){
+    const group=games.length===1?"每份修前、修后各 "+games[0]+" 局":"按各自实际局数对照";
+    $("schedule").textContent=group+(board.preview?" · 同种子换边 · 试赛样本":" · 同种子 1 至 32，左右换边");
+  }
+  const labels=field==="all"?["火山口","环火台"]:["左侧击杀","右侧击杀"];
+  for(const [i,key] of ["caldera","rim"].entries()){
+    document.querySelector('th[data-sort="'+key+'"] button').textContent=labels[i];
+    document.querySelector('#order option[value="'+key+'"]').textContent=labels[i]+(field==="all"?"击杀":"")+"优先";
+  }
+  render();
+}
+function allowed(s){
+  const word=$("search").value.trim().toLowerCase();
+  if(word&&!(s.e.name+" "+s.e.key+" "+episode(s.e)).toLowerCase().includes(word))return false;
+  if($("version").value&&s.e.ep!==Number($("version").value))return false;
+  if(Number($("minimum").value)>s.best)return false;
+  const result=$("result").value;
+  if(result&&!({won:s.wins>s.losses,lost:s.wins<s.losses,same:s.wins===s.losses,
+    none:!s.wins,perfect:s.wins===s.games})[result])return false;
+  const issues=$("issues").value;
+  if(issues&&!({safe:!s.solo,late:s.solo,stop:s.stopped,clean:s.clean,other:s.enemy,all:s.both})[issues])return false;
+  return true;
+}
+function jumps(e,which,verbose=false){
+  const actions=el("div",undefined,"jump");
+  for(const field of fields.slice(1)){
+    if(which!=="all"&&field!==which)continue;
+    const stage=e[field];
+    if(!stage.replay)continue;
+    const a=el("a",verbose?titles[field]+" · "+stage.clones+" 人":String(stage.clones),"replay "+field);
+    a.href=stage.replay;a.target="_blank";a.rel="noopener";
+    a.title=e.name+" · "+episode(e)+" · "+titles[field]+"代表局回放";
+    a.setAttribute("aria-label",a.title);
+    actions.appendChild(a);
+  }
+  if(!actions.childElementCount) actions.appendChild(el("span","—","muted"));
+  return actions;
+}
+function render(){
+  const board=totals[selected],sort=$("order").value;
+  const metric=metrics.find(m=>sort==="delta-"+m.key);
+  const value=s=>metric?(s.revision?s.revision[metric.key].change*metric.direction:-Infinity):s[sort];
+  const filtered=board.filter(allowed).sort((a,b)=>value(b)-value(a));
+  const maximum=Math.max(1,...board.flatMap(v=>[v.caldera,v.rim]));
+  for(const th of document.querySelectorAll("th[data-sort]")){
+    if(th.dataset.sort===sort)th.setAttribute("aria-sort","descending");
+    else th.removeAttribute("aria-sort");
+  }
+  $("shown").textContent="显示 "+filtered.length+" / "+board.length+" 份";
+  $("empty").hidden=!!filtered.length;
+  const rows=filtered.map(s=>{
+    const r=el("tr");
+    r.dataset.key=s.e.key;
+    if(s.rank<=3)r.className="topRank";
+    r.append(el("td",s.rank,"rank"));
+    const player=el("td",undefined,"player");
+    const b=el("button",s.e.name,"name");
+    b.append(el("span",s.e.ep===11?"11 · 个人版":"12 · 团队版","version v"+s.e.ep));
+    b.title="查看 "+s.e.name+" "+episode(s.e)+" 的详细数据";
+    player.appendChild(b);r.append(player);
+    r.onclick=event=>{if(!event.target.closest("a"))detail(s.e)};
+    if(comparing){
+      for(const metric of metrics){
+        const cell=el("td",undefined,"metric");
+        cell.append(changeLine(s,metric));r.append(cell);
+      }
+      const open=el("td",undefined,"openPair");
+      open.appendChild(el("button",s.revision?"查看对照 ›":"查看详情 ›"));
+      r.append(open);
+      return r;
+    }
+    r.append(el("td",num(s.kills),"total"));
+    for(const field of ["caldera","rim"]){
+      const cell=el("td",num(s[field]),"split "+field);
+      const bar=el("span",undefined,"bar"),paint=el("i");
+      paint.style.width=100*s[field]/maximum+"%";
+      bar.appendChild(paint);cell.appendChild(bar);r.append(cell);
+    }
+    r.append(el("td",s.average.toFixed(2),"average"),el("td",num(s.best),"peak"),
+      el("td",num(s.wins),"wins"),el("td",percent(s.rate),"rate"));
+    for(const [key,cls] of [["solo","fault"],["stopped","retired"],["enemy","fault"],["enemyStopped","retired"]]){
+      const cell=el("td",num(s[key]),cls+((key==="solo"||key==="stopped")&&s[key]?" warning":""));
+      cell.title=(key.startsWith("enemy")?"豆包队":"参赛选手")+(cls==="fault"?"超时次数":"异常停机数");
+      r.append(cell);
+    }
+    const play=el("td",undefined,"play");
+    play.appendChild(jumps(s.e,selected));r.appendChild(play);
+    return r;
+  });
+  $(comparing?"comparisonBody":"body").replaceChildren(...rows);
+}
+function changeLine(s,metric){
+  if(!s.revision)return el("span","—","muted");
+  const {before,after,change}=s.revision[metric.key];
+  const delta=change>0?"+"+num(change):change<0?"−"+num(-change):"0";
+  const color=change===0?"same":change*metric.direction>0?"better":"worse";
+  const line=el("span",undefined,"changeLine");
+  line.title=metric.name+" · 修前 "+num(before)+" · 修后 "+num(after)+" · 变化 "+delta;
+  line.append(el("span",num(before),"before"),el("span","→","arrow"),el("b",num(after),"after"),el("em",delta,color));
+  return line;
+}
+function controlPanel(e,stats){
+  const box=el("details",undefined,"controlPanel");
+  box.open=comparing;
+  box.appendChild(el("summary","修复前后 · 指标与同场回放"));
+  const grid=el("table",undefined,"controlGrid");
+  const heading=grid.createTHead().insertRow();
+  heading.append(el("th","修前 → 修后"),...metrics.map(m=>el("th",m.name)));
+  const body=grid.createTBody();
+  fields.forEach((field,i)=>{
+    const statsRow=stats[i];
+    if(!statsRow.revision)return;
+    const row=body.insertRow();
+    row.append(el("td",(i===0?"双图":titles[field])+" · 各 "+statsRow.games+" 局"));
+    for(const m of metrics)row.insertCell().appendChild(changeLine(statsRow,m));
+  });
+  box.append(grid);
+  for(const field of fields.slice(1)){
+    const stage=e[field];
+    if(!stage.control?.replay||!stage.paired_replay)continue;
+    const linkRow=el("div",undefined,"pairLinks");
+    linkRow.append(el("b",titles[field]+" · 1 对 "+stage.clones));
+    for(const [url,label] of [[stage.control.replay,"修前"],[stage.paired_replay,"修后"]]){
+      const a=el("a",label+"回放","replay "+field);
+      a.href=url;a.target="_blank";a.rel="noopener";a.title=e.name+" "+episode(e)+" · "+titles[field]+" · "+label;
+      linkRow.append(a);
+    }
+    box.append(linkRow);
+  }
+  box.append(el("p","两组使用相同种子和换边安排。对照回放选取每张图上修前超时最多的一局，与修后同种子、同侧的一局配对。此类样本偏向极端情况。两次运行的负载和计时波动也可能影响结果。","detailNote"));
+  return box;
+}
+function showDialog(){
+  $("details").showModal();
+  $("details").scrollTop=0;
+}
+function detail(e){
+  $("title").textContent=e.name;
+  const stats=fields.map(field=>totals[field].find(s=>s.e===e));
+  const intro=el("div",undefined,"versionLine");
+  intro.append(el("span",episode(e),"version v"+e.ep),el("small","双图总榜第 "+stats[0].rank+" 名"));
+  const table=el("table",undefined,"detailTable");
+  const head=table.createTHead().insertRow();
+  head.append(el("th","统计项"));
+  for(const field of fields){
+    const h=el("th",field==="all"?"双图合计":titles[field]);
+    h.dataset.field=field;head.appendChild(h);
+  }
+  const body=table.createTBody();
+  const row=(title,fn)=>{
+    const tr=body.insertRow();tr.append(el("td",title));
+    for(const s of stats){
+      const val=fn(s);
+      tr.append(el("td",typeof val==="number"?num(val):val));
+    }
+  };
+  const section=label=>{
+    const tr=body.insertRow();tr.className="section";
+    const td=tr.insertCell();td.colSpan=4;td.textContent=label;
+  };
+  row("击杀名次",s=>s.rank);
+  row("总击杀",s=>s.kills);
+  row("场均击杀",s=>s.average.toFixed(2));
+  row("单局最高",s=>s.best);
+  row("胜 / 平 / 负",s=>[s.wins,s.draws,s.losses].join(" / "));
+  row("胜率",s=>percent(s.rate));
+  row("对局数",s=>s.games);
+  row("平均局长",s=>(s.stat("steps")/s.games/20).toFixed(1)+" 秒");
+  section("选手击杀来源");
+  row("左侧 / 右侧",s=>[s.stat("left"),s.stat("right")].join(" / "));
+  for(const [key,label] of [["k_dart","飞镖"],["k_slash","挥砍"],["k_fall","踢落"]])row(label,s=>s.role("solo",key));
+  section("其余对手去向");
+  row("对手友伤",s=>s.stat("friendly"));
+  row("无归属跌落",s=>s.stat("falls"));
+  row("终局仍存活",s=>s.stat("alive"));
+  for(const side of ["solo","enemy"]){
+    section(side==="solo"?"选手运行记录":"原版豆包队运行记录");
+    for(const [key,label] of [["timeouts","超时次数"],["fault_games","故障局数"],["retired","异常停机数"],["invalid","非法输出次数"]]){
+      row(label,s=>s.role(side,key));
+    }
+    row("单步峰值",s=>Math.max(...s.stages.map(k=>k.results[side].peak_ms)).toFixed(2)+" ms");
+    if(side==="solo"){
+      row("限时保护次数",s=>s.telemetry?num(s.limited):"无日志");
+      row("计时日志局数",s=>s.telemetry+" / "+s.games);
+    }
+  }
+  section("双方均无故障的对局");
+  row("无故障局数",s=>s.stat("clean_games"));
+  row("其中选手击杀",s=>s.stat("clean_games")?s.stat("clean_kills"):"—");
+  const note=el("p","停机按异常退出的程序数统计，豆包队同一局可能停机多次。保护次数只统计已收到计时日志的对局，与裁判超时分别记录。","detailNote");
+  $("inside").replaceChildren(intro);
+  if(hasControls)$("inside").append(el("h3",board.preview?"修后代表局":"正赛单局最高击杀回放"));
+  $("inside").append(jumps(e,"all",true));
+  if(e.caldera.control||e.rim.control)$("inside").append(controlPanel(e,stats));
+  $("inside").append(table,note);
+  showDialog();
+}
+init();
+
+</script>
+</body>
+</html>

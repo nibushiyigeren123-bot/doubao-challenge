@@ -1,0 +1,97 @@
+--- published/11_fable.cpp
++++ patched/11_fable.cpp
+@@ -511,7 +511,7 @@
+     // 按"推演工作量"（人·步）收手：实测 thread_cpu_100ns（GetThreadTimes）粒度太粗，一步之内差值总是 0，
+     // 偶尔跨过时钟节拍又会一下跳十几毫秒，不能用来做 10 毫秒以内的预算。工作量是确定性的：
+     // 四人局实测最多约 5900 人·步 ≈ 2.8 毫秒，4v4 约 11000 人·步 ≈ 4.1 毫秒，这里把可选部分卡在 7000～9500。
+-    bool workUp(i64 cap) const { return simSteps * N > cap; }
++    bool workUp(i64 cap) const { return league::expired() || simSteps * N > cap; }
+ 
+     double scorePlan(const Plan& pl, const Player& M0, int H) {
+         Res rc, ra;
+@@ -521,6 +521,7 @@
+         const double wA = duel ? 0.4 : 0.3;
+         for (int k : tg) {
+             if (ilen(gn.p[k].x - M0.x, gn.p[k].y - M0.y) > (N > 4 ? 4500 : 6500)) continue;
++            if (league::expired()) { aggrOnly = -1; return -1e100; }
+             aggrOnly = k;
+             rollout(gw[W_AGGR], pl, W_AGGR, H, ra, false);
+             if (ra.dead) s += wA * (-1000.0 + 20.0 * ra.deadStep);
+@@ -594,6 +595,7 @@
+                 Action acts[MAXP];
+                 for (int k : tg) { tpx[w][k][0] = g.p[k].x; tpy[w][k][0] = g.p[k].y; }
+                 for (int j = 1; j <= 15; ++j) {
++                    if (league::expired()) return out;
+                     for (int k = 0; k < N; ++k) acts[k] = (k == me) ? Action() : oppPolicy(g, k, w);
+                     g.over = false;
+                     g.step(acts);
+@@ -619,10 +621,10 @@
+                     Plan pl; pl.type = P_MELEE; pl.ax = ex; pl.ay = ey; pl.target = k;
+                     if (ex == 0 && ey == 0) { pl.ax = 1000; }
+                     setW(k);
+-                    double cov = 0, dead = 0, covKill = 0;
++                    bool cut = false; double cov = 0, dead = 0, covKill = 0;
+                     for (int w = 0; w < 6; ++w) {
+                         Res r;
+-                        rollout(gw[w], pl, w, armed ? 3 : 15, r, false);
++                        if (league::expired()) { cut = true; break; } rollout(gw[w], pl, w, armed ? 3 : 15, r, false);
+                         if (armed ? r.tkill : (r.tstun || r.tkill)) cov += ww[w];
+                         if (r.tkill) covKill += ww[w];
+                         if (r.dead) dead += ww[w];
+@@ -633,7 +635,7 @@
+                         if (covKill >= 0.3) cov = 1.0 + covKill;
+                         else if (!(duel && !dashMove && cov >= 0.62)) cov = 0;
+                     }
+-                    if (cov > bestCov) { bestCov = cov; bestPl = pl; }
++                    if (cut) break; if (cov > bestCov) { bestCov = cov; bestPl = pl; }
+                 }
+                 const double thr = dashMove ? (armed ? 0.45 : 0.62) : 0.5;
+                 if (bestCov >= thr) {
+@@ -672,16 +674,16 @@
+                     for (int ai = 0; ai < na; ++ai) {
+                         Plan pl; pl.type = P_THROW; pl.ax = aimx[ai]; pl.ay = aimy[ai]; pl.target = k;
+                         const int H = std::min(18, nhit[ai] + 5);
+-                        double cov = 0; bool deadC = false;
++                        bool cut = false; double cov = 0; bool deadC = false;
+                         for (int w = 0; w < 6; ++w) {
+                             Res r;
+-                            rollout(gw[w], pl, w, H, r, false);
++                            if (league::expired()) { cut = true; break; } rollout(gw[w], pl, w, H, r, false);
+                             if (r.kills > 0) cov += ww[w] * (r.tkill ? 1.0 : 0.8);
+                             if (r.mateKills > 0) cov -= 1.0;
+                             if (r.dead && w == W_CONT) deadC = true;
+                         }
+                         if (deadC) cov -= 0.35;
+-                        if (cov > bestCov) { bestCov = cov; bestPl = pl; }
++                        if (cut) break; if (cov > bestCov) { bestCov = cov; bestPl = pl; }
+                     }
+                 }
+                 const double thr = allUnarmed ? 0.33 : 0.45;
+@@ -703,15 +705,15 @@
+                         if (n == 1 && (dd < 1300 || dd > 2700)) continue;
+                         if (n == 2 && (dd <= 2700 || dd > 3400)) continue;
+                         Plan pl; pl.type = P_DASHMELEE; pl.ax = ex; pl.ay = ey; pl.n = n; pl.target = k;
+-                        double cov = 0; bool bad = false;
++                        bool cut = false; double cov = 0; bool bad = false;
+                         for (int w = 0; w < 6; ++w) {
+                             Res r;
+-                            rollout(gw[w], pl, w, 5 + n, r, false);
++                            if (league::expired()) { cut = true; break; } rollout(gw[w], pl, w, 5 + n, r, false);
+                             if (r.dead) { if (w == W_CONT) bad = true; continue; }
+                             if (r.tkill) cov += ww[w];
+                         }
+                         if (bad) continue;
+-                        if (cov > bestCov) { bestCov = cov; bestPl = pl; }
++                        if (cut) break; if (cov > bestCov) { bestCov = cov; bestPl = pl; }
+                     }
+                 }
+                 if (bestCov >= 0.62) {
+@@ -742,7 +744,7 @@
+         if (!threat) holdLeft = 0;
+         const bool haveHold = threat && (holdX || holdY);
+         auto consider = [&](const Plan& pl, double bonus) {
+-            if (++nEval > 13 && workUp(9500)) return;
++            if (league::expired() || (++nEval > 13 && workUp(9500))) return;
+             double s = scorePlan(pl, M0, H) + bonus + rnd() * 3.0;
+             if (threat && pl.type == P_MOVE) {
+                 if (!pl.mx && !pl.my) s -= HOLD_B * 0.7;

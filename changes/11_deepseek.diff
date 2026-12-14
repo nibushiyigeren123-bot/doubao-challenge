@@ -1,0 +1,50 @@
+--- published/11_deepseek.cpp
++++ patched/11_deepseek.cpp
+@@ -233,6 +233,7 @@
+             }
+         }
+         for (int s = 1; s <= HH && s < 20; ++s) {
++            if (league::expired()) break;
+             Action acts[MAXP];
+             for (int k = 0; k < g.n; ++k) acts[k] = (k == seat) ? Action() : contAction(g.p[k]);
+             g.step(acts);
+@@ -271,6 +272,7 @@
+         bool dead = false;
+         int deadAt = HH;
+         for (int s = 0; s < HH; ++s) {
++            if (league::expired()) return -1e100;
+             Action acts[MAXP];
+             for (int k = 0; k < g.n; ++k) {
+                 if (k == seat) {
+@@ -396,11 +398,12 @@
+             if (nc < 256) { best[nc].a = a; best[nc].score = sc; best[nc].kind = kind; best[nc].ex = dbgEndX; best[nc].ey = dbgEndY; best[nc].safe=dbgSafe; best[nc].nd=dbgNd; best[nc].risk=dbgRisk; ++nc; }
+         };
+         auto evalPush = [&](const Action& a, int kind) {
++            if (league::expired()) return;
+             double kk = 0;
+             double sc = evaluate(base, a, HH, kk);
+             // 平手时的确定性抖动，避免座位偏向
+             sc += (double)((rnd() % 1000)) * 0.001;
+-            push(a, sc, kind);
++            if (sc > -1e99) push(a, sc, kind);
+         };
+ 
+         // 16 个方向 + 停
+@@ -610,7 +613,9 @@
+                 a.act = A_DASH;
+                 a.ax = dashes[i][0];
+                 a.ay = dashes[i][1];
++                const int before = nc;
+                 evalPush(a, 3);
++                if (nc == before) break;
+                 if (cf.mode == M_FFA) best[nc - 1].score -= 60.0;
+             }
+         }
+@@ -623,6 +628,7 @@
+         }
+ 
+         // ---------- 选择 ----------
++        if (!nc) { myA[o.t] = res; return res; }
+         int bi = 0;
+         for (int i = 1; i < nc; ++i)
+             if (best[i].score > best[bi].score) bi = i;

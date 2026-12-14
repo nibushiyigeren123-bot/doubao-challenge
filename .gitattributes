@@ -1,0 +1,8 @@
+# Author eol and original Git blob IDs must survive Windows checkouts.
+* -text
+upstream/** linguist-vendored
+delivery/** linguist-generated
+entrants/** linguist-generated
+changes/** linguist-generated
+tests/fixed-pilot/** linguist-generated
+*.zip binary

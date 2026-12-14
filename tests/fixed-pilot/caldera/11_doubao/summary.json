@@ -1,0 +1,52 @@
+{
+  "key": "11_doubao",
+  "map": "caldera",
+  "clones": 38,
+  "games": 2,
+  "seed": 91,
+  "results": {
+    "wins": 0,
+    "draws": 0,
+    "losses": 2,
+    "clean_games": 1,
+    "clean_kills": 0,
+    "under20": 0,
+    "falls": 62,
+    "friendly": 0,
+    "alive": 14,
+    "steps": 722,
+    "best": 0,
+    "left": 0,
+    "right": 0,
+    "solo": {
+      "timeouts": 1,
+      "invalid": 0,
+      "faults_total": 1,
+      "kills": 0,
+      "k_fall": 0,
+      "k_dart": 0,
+      "k_slash": 0,
+      "retired": 0,
+      "peak_ms": 15.965,
+      "first_ms": 31.905,
+      "cpu_ms": 297.52,
+      "fault_games": 1
+    },
+    "enemy": {
+      "timeouts": 8,
+      "invalid": 0,
+      "faults_total": 8,
+      "kills": 0,
+      "k_fall": 0,
+      "k_dart": 0,
+      "k_slash": 0,
+      "retired": 0,
+      "peak_ms": 15.964,
+      "first_ms": 65.475,
+      "cpu_ms": 10309.071000000002,
+      "fault_games": 1
+    }
+  },
+  "solo": "fixture/solo",
+  "enemy": "fixture/doubao"
+}

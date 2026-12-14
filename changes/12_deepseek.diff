@@ -1,0 +1,68 @@
+--- published/12_deepseek.cpp
++++ patched/12_deepseek.cpp
+@@ -445,6 +445,7 @@
+             }
+         }
+         for (int s = 1; s <= 18; ++s) {
++            if (league::expired()) break;
+             Action acts[MAXP];
+             for (int k = 0; k < g.n; ++k) acts[k] = (k == seat) ? Action() : contAction(g.p[k]);
+             g.step(acts);
+@@ -636,6 +637,7 @@
+         const double enemyDeathGain = (mode == M_CONTROL) ? 2500.0 : 13000.0;
+ 
+         for (int s = 0; s < HH; ++s) {
++            if (league::expired()) return -1e100;
+             Action acts[MAXP];
+             for (int k = 0; k < g.n; ++k) {
+                 if (k == seat) {
+@@ -1065,10 +1067,7 @@
+     }
+ 
+     bool timeUp() {
+-        if (cpuStart <= 0) return false;
+-        const i64 now = thread_cpu_100ns();
+-        if (now < 0) return false;
+-        return now - cpuStart > 48000;   // 4.8 ms
++        return league::expired();
+     }
+ 
+     // ---------------- 主决策 ----------------
+@@ -1100,8 +1099,9 @@
+             if (nc < MAXCAND) { best[nc].a = a; best[nc].score = sc; best[nc].kind = kind; ++nc; }
+         };
+         auto evalPush = [&](const Action& a, int kind, double add = 0) {
++            if (league::expired()) return;
+             const double sc = evalAction(base, a, HH) + double(rnd() % 1000) * 0.001 + add;
+-            push(a, sc, kind);
++            if (sc > -1e99) push(a, sc, kind);
+         };
+ 
+         i64 ux = 0, uy = 0;
+@@ -1182,7 +1182,7 @@
+ 
+         // ---------- 近战 ----------
+         Paths paths;
+-        predictPaths(base, paths);
++        if (!timeUp()) predictPaths(base, paths);
+         if (o.me().st == S_FREE && !timeUp()) {
+             for (int k = 0; k < n; ++k) {
+                 if (timeUp()) { cpuLimited = true; break; }
+@@ -1321,7 +1321,9 @@
+                 Action a;
+                 a.act = A_DASH;
+                 a.ax = dashes[i][0]; a.ay = dashes[i][1];
++                const int before = nc;
+                 evalPush(a, 3);
++                if (nc == before) break;
+                 // 冲刺后有一小段不能动，平时别乱冲
+                 best[nc - 1].score -= (mode == M_CONTROL ? 260.0 : 45.0);
+             }
+@@ -1345,6 +1347,7 @@
+             }
+         }
+ 
++        if (!nc) { myA[o.t] = res; return res; }
+         int bi = 0;
+         for (int i = 1; i < nc; ++i)
+             if (best[i].score > best[bi].score) bi = i;

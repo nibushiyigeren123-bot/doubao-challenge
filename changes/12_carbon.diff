@@ -1,0 +1,80 @@
+--- published/12_carbon.cpp
++++ patched/12_carbon.cpp
+@@ -1343,6 +1343,7 @@
+ 
+         Game g_sim = g_now;
+         for (int st = 0; st < int(cf.throw_pre); ++st) {
++            if (::league::expired()) return -1e9;
+             g_sim.live = mi.LM_ptr(cf, gi.M(), g_sim.t);
+             g_sim.live_fallen = mi.fallen_idx(cf, gi.M(), g_sim.t);
+             Action acts[MAXP];
+@@ -2102,6 +2103,7 @@
+         ++path_len;
+ 
+         for (int s = 0; s < horizon; ++s) {
++            if (::league::expired()) return false;
+             g_out.live = mi.LM_ptr(gi.cfg, gi.M(), g_out.t);
+             g_out.live_fallen = mi.fallen_idx(gi.cfg, gi.M(), g_out.t);
+             Action acts[MAXP];
+@@ -2688,16 +2690,8 @@
+ 
+     Action decide(const Obs& o) {
+         // Hard dual-clock 4.5ms search budget (Item 一.2: never exceed 5ms!)
+-        const i64 cpu_start = thread_cpu_100ns();
+-        const auto wall_start = std::chrono::steady_clock::now();
+-        auto out_of_time = [&](i64 budget_100ns) {
+-            if (cpu_start >= 0) {
+-                const i64 now = thread_cpu_100ns();
+-                if (now >= 0 && now - cpu_start >= budget_100ns) return true;
+-            }
+-            const auto wn = std::chrono::steady_clock::now();
+-            const auto ns = std::chrono::duration_cast<std::chrono::nanoseconds>(wn - wall_start).count();
+-            return ns >= budget_100ns * 105;
++        auto out_of_time = [](i64 budget_100ns) {
++            return ::league::expired(int(imin(4600LL, budget_100ns / 10)));
+         };
+ 
+         const GameInfo& gi = info();
+@@ -2778,7 +2772,7 @@
+             if (cf.dash_slash) {
+                 // Rule A.3: First check if letting the dash finish lands us in a pit or kills us!
+                 Game g_idle_end;
+-                i64 px0[16], py0[16];
++                i64 px0[302], py0[302];
+                 int plen0 = 0;
+                 const bool full_dash_safe = rollout_action(gi, o.seat, g_now, idle, 0, 0, int(me.timer + 1), g_idle_end, px0, py0, plen0);
+                 if (!full_dash_safe) {
+@@ -2929,7 +2923,7 @@
+         const int move_horizon = big_match ? 5 : 7;
+ 
+         for (int i = 0; i < n_cands; ++i) {
+-            if (i >= 5 && out_of_time(20000)) break;
++            if (i >= 5 ? out_of_time(20000) : ::league::expired()) break;
+             Action cand;
+             cand.mx = cdirs[i].x;
+             cand.my = cdirs[i].y;
+@@ -2945,6 +2939,7 @@
+                 ++plen;
+                 ok_roll = true;
+                 for (int s = 0; s < move_horizon; ++s) {
++                    if (::league::expired()) { ok_roll = false; break; }
+                     g_end.live = mi.LM_ptr(gi.cfg, gi.M(), g_end.t);
+                     g_end.live_fallen = mi.fallen_idx(gi.cfg, gi.M(), g_end.t);
+                     Action acts[MAXP];
+@@ -3095,6 +3090,7 @@
+                 g1.step(a_idle);
+                 if (g1.p[o.seat].alive) {
+                     for (int j = 0; j < gi.n; ++j) {
++                        if (::league::expired()) break;
+                         if (j == o.seat || !dart_flying(g1.d[j].st)) continue;
+                         if (is_mate(gi, j) && any_move_survives) continue;
+                         const i64 dj = ilen(g1.d[j].x - g1.p[o.seat].x, g1.d[j].y - g1.p[o.seat].y);
+@@ -3250,7 +3246,7 @@
+                 dcand.ay = ddirs[d].y;
+ 
+                 Game g_d;
+-                i64 px[20], py[20];
++                i64 px[302], py[302];
+                 int plen = 0;
+                 if (!rollout_action(gi, o.seat, g_now, dcand, best_move_act.mx, best_move_act.my, total_dash_steps, g_d, px, py, plen)) {
+                     continue;

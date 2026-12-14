@@ -1,0 +1,38 @@
+--- published/12_opus.cpp
++++ patched/12_opus.cpp
+@@ -673,9 +673,7 @@
+     }
+ 
+     bool cpuOver(i64 lim100ns) const {
+-        const i64 c = thread_cpu_100ns();
+-        if (cpu0 < 0 || c < 0) return false;
+-        return c - cpu0 >= lim100ns;
++        return league::expired(int(std::min<i64>(4600, lim100ns / 10)));
+     }
+ 
+     // —— 对手在推演里的动作：按当时速度方向继续走
+@@ -2200,6 +2198,7 @@
+         // 进攻候选
+         if (isFree) {
+             for (int k = 0; k < N; ++k) {
++                if (league::expired(3000)) break;
+                 if (scen[k].empty()) continue;
+                 const Player& Q = now.p[k];
+                 const i64 dist = ilen(Q.x - NM.x, Q.y - NM.y);
+@@ -2416,6 +2415,7 @@
+                 if (!meleeBlocked(now, NM.x, NM.y, p.ax, p.ay)) { plans.push_back(p); ++nb; }
+             }
+             for (int k = 0; k < N; ++k) {
++                if (league::expired(3000)) break;
+                 if (scen[k].empty()) continue;
+                 const LT& tr = scen[k][0].tr;
+                 const i64 a = T + 2 - t0;
+@@ -2463,7 +2463,7 @@
+         SimOut so;
+         for (size_t pi = 0; pi < plans.size(); ++pi) {
+             Plan& pl = plans[pi];
+-            if (pi > 17 && cpuOver(budget)) break;
++            if (pi > 0 && cpuOver(budget)) break;
+             if (pl.type == 5) {  // 冲刺斩：如果之后不接近战，单纯冲刺本身也必须安全
+                 Plan pd;
+                 pd.type = 1;

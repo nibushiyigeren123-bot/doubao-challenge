@@ -1,0 +1,111 @@
+--- published/11_sol.cpp
++++ patched/11_sol.cpp
+@@ -966,6 +966,7 @@
+         const i64 start = std::max(delayed, tick - 4);
+         for (int k = 0; k < n; ++k) {
+             if (!foe(k) || !obs->p[k].alive || !outlook[0][0].ok[k]) continue;
++            if (league::expired(2080)) break;
+             const V center = outlook[0][0].p[k];
+             if ((center - here).sq() > 7600 * 7600) continue;
+             for (i64 t = start; t <= tick + 5; ++t) {
+@@ -1582,6 +1583,7 @@
+         bool wasAlive[MAXP]{};
+         for (int k = 0; k < n; ++k) wasAlive[k] = g.p[k].alive && !g.p[k].unknown;
+         for (int j = 0; j < h; ++j) {
++            if (league::expired()) return -1e20;
+             Action a[MAXP]{};
+             fillActions(g, model, j, a);
+             if (model) for (int k = 0; k < n; ++k)
+@@ -1788,6 +1790,7 @@
+         }
+         std::vector<Plan> shots;
+         for (size_t i = 0; i < ms.size(); ++i) {
++            if (league::expired(2750)) break;
+             V move = ms[i];
+             bool duplicate = false;
+             for (size_t j = 0; j < i; ++j) if ((move - ms[j]).sq() < 110 * 110) duplicate = true;
+@@ -1821,6 +1824,7 @@
+                 }
+             }
+             for (V dir : angles) {
++                if (league::expired(2750)) break;
+                 double val = preThrow(origin, dir);
+                 if (val > .15) addPlan(shots, action(move, A_THROW, dir), val);
+             }
+@@ -1906,6 +1910,7 @@
+         std::vector<Plan> bridges, pounce;
+         for (V u : dirs) {
+             if (!u.sq()) continue;
++            if (league::expired(2300)) break;
+             Local l = dashProbe(u, -1);
+             if (l.ok && (l.land - here).sq() > 750 * 750) {
+                 const double merit = positionValue(l.land, outlook[0][std::min(pen, Horizon)], tick + pen)
+@@ -1953,6 +1958,11 @@
+         if (o.me().st == S_FREE || o.me().st == S_RECALL || o.me().st == S_THROW || o.me().st == S_THROWN || dashActive) {
+             prepareHidden(o, delayed);
+             for (int m = 0; m < Models; ++m) {
++                if (m && league::expired(1550)) {
++                    roots[m] = roots[0];
++                    outlook[m] = outlook[0];
++                    continue;
++                }
+                 reconstruct(o, delayed, m);
+                 forecast(m);
+             }
+@@ -1971,24 +1981,45 @@
+                 generateDash(plans);
+                 generateThrow(plans);
+                 if (c().recall && o.my_dart().st == D_GROUND && bestTarget > 2200 && !urgent &&
+-                    (dangerRange > 4200 || (dangerRange > 3100 && roots[0].d[primary].st != D_HAND)))
++                    (dangerRange > 4200 || (dangerRange > 3100 && primary >= 0 && roots[0].d[primary].st != D_HAND)))
+                     addPlan(plans, action({}, A_RECALL));
+             }
+             if (o.me().st == S_FREE || o.me().st == S_RECALL || dashActive) generateMelee(plans);
+ 
+             // A cheap ranking keeps full multi-model rollouts for a short list.
+-            for (Plan& p : plans) {
++            if (plans.empty()) plans.emplace_back();
++            const Action unscored = plans.front().a;
++            std::vector<size_t> order;
++            std::array<bool, 6> seen{};
++            std::vector<bool> done(plans.size());
++            for (size_t i = 0; i < plans.size(); ++i) {
++                const int group = plans[i].switchAt >= 0 ? 5 : int(plans[i].a.act);
++                if (!seen[group]) { order.push_back(i); seen[group] = true; }
++            }
++            for (size_t i = 0; i < plans.size(); ++i) order.push_back(i);
++            for (size_t i : order) {
++                if (done[i]) continue;
++                if (league::expired(4100)) break;
++                Plan& p = plans[i];
+                 p.seed = evaluate(p, 0, &p.risk);
++                if (p.seed <= -1e19) break;
+                 if (p.a.act == A_THROW) p.seed += 14.0 * p.quick;
+-            }
++                done[i] = true;
++            }
++            size_t kept = 0;
++            for (size_t i = 0; i < plans.size(); ++i)
++                if (done[i]) plans[kept++] = plans[i];
++            plans.resize(kept);
+             std::stable_sort(plans.begin(), plans.end(), [](const Plan& a, const Plan& b) {
+                 auto merit = [](const Plan& p) { return p.seed + (p.a.act == A_THROW ? 29 * p.quick : 0.0); };
+                 return merit(a) > merit(b);
+             });
++            response = plans.empty() ? unscored : plans.front().a;
+             double value = -1e10;
+             int used = 0;
+             int counts[6]{};
+             for (const Plan& p : plans) {
++                if (league::expired()) break;
+                 const int group = p.switchAt >= 0 ? 5 : int(p.a.act);
+                 if (++counts[group] > (group == A_NONE ? 5 : 4)) continue;
+                 if (used >= (n > 4 ? 6 : 13)) break;
+@@ -1998,6 +2029,7 @@
+                 double score = p.seed;
+                 if (tactical || pickup || dashActive) {
+                     double v1 = evaluate(p, 1), v2 = evaluate(p, 2), v3 = evaluate(p, 3);
++                    if (std::min({v1, v2, v3}) <= -1e19) break;
+                     if (p.a.act == A_THROW) {
+                         const double q = 14.0 * p.quick;
+                         v1 += q; v2 += q; v3 += q;

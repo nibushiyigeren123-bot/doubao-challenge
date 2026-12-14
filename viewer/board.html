@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'">
+<title>克隆挑战 · 双图击杀榜</title>
+<style>/* STYLE */</style>
+</head>
+<body>
+<header>
+  <div class="wrap top">
+    <svg viewBox="0 0 44 44" fill="currentColor" width="36" aria-hidden="true"><path d="M1 23 31 3q5-2 6 3L26 39l-5-15Z"/><path d="M13 31l5-4 3 10Z" fill="#fff"/></svg>
+    <h1>克隆挑战</h1><span class="title">双图击杀榜</span>
+    <b id="trial" hidden>试赛数据 · 仅供检查页面</b>
+    <span id="meta"></span>
+    <button id="info">计分说明</button>
+  </div>
+</header>
+<main class="wrap">
+  <section id="leaders" aria-label="各榜击杀第一，点击切换赛场">
+    <button data-field="all" aria-pressed="true">
+      <svg class="emblem" viewBox="0 0 120 100" fill="none" aria-hidden="true">
+        <path d="M14 21H30M90 21h16v10q0 24-25 24M14 21v10q0 24 25 24M30 12h60v13q0 41-30 41T30 25ZM60 66v17m-21 3h42" stroke="currentColor" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="m60 22 4.5 9.5L75 33l-7.5 7.5L69 51l-9-5-9 5 1.5-10.5L45 33l10.5-1.5Z" fill="currentColor"/>
+      </svg>
+      <span class="arenaName">双图总榜 <small>两图合计</small></span><span class="best"></span>
+    </button>
+    <button data-field="caldera" aria-pressed="false">
+      <!-- caldera -->
+      <span class="arenaName">火山口 <small>原图　1 对 38</small></span><span class="best"></span>
+    </button>
+    <button data-field="rim" aria-pressed="false">
+      <!-- rim -->
+      <span class="arenaName">环火台 <small>自制图　1 对 62</small></span><span class="best"></span>
+    </button>
+  </section>
+  <div id="summary">
+    <h2 id="scope">双图总榜</h2>
+    <div id="modes" role="group" aria-label="榜单视图" hidden>
+      <button id="official" aria-pressed="true">正赛</button>
+      <button id="compare" aria-pressed="false">修复前后</button>
+    </div>
+    <span id="schedule"></span>
+    <span id="policy">仅单人侧加限时补丁，敌队统一使用作者原版豆包。</span>
+  </div>
+  <p id="compareNote" hidden>差值为修后减修前。名次和筛选均按修后正赛。两次实测的差异也可能受运行负载和计时波动影响。</p>
+  <section class="tableBox" aria-label="击杀榜">
+    <div class="tools">
+      <input id="search" type="search" placeholder="搜索选手" aria-label="搜索选手">
+      <select id="version" aria-label="筛选程序版本">
+        <option value="">全部版本</option>
+        <option value="11">第 11 集 · 个人版</option>
+        <option value="12">第 12 集 · 团队版</option>
+      </select>
+      <select id="result" aria-label="筛选胜负">
+        <option value="">全部胜负</option><option value="won">胜多于负</option><option value="lost">负多于胜</option>
+        <option value="same">胜负持平</option><option value="none">未获胜</option><option value="perfect">全胜</option>
+      </select>
+      <label class="peakFilter">单局至少 <input id="minimum" type="number" min="0" max="62" placeholder="0" aria-label="单局最高击杀下限"> 人</label>
+      <select id="issues" aria-label="筛选超时和停机">
+        <option value="">不限故障</option><option value="safe">选手零超时</option><option value="late">选手有超时</option>
+        <option value="stop">选手有停机</option><option value="clean">选手零故障</option>
+        <option value="other">豆包队有超时</option><option value="all">双方零故障</option>
+      </select>
+      <select id="order" aria-label="查看顺序">
+        <option value="kills">击杀从高到低</option><option value="wins">胜局从多到少</option>
+        <option value="rate">胜率从高到低</option><option value="losses">负局从多到少</option>
+        <option value="best">单局最高优先</option><option value="solo">选手超时多优先</option>
+        <option value="stopped">选手停机多优先</option><option value="enemy">豆包超时多优先</option>
+        <option value="enemyStopped">豆包停机多优先</option><option value="caldera">火山口击杀优先</option>
+        <option value="rim">环火台击杀优先</option>
+      </select>
+      <button id="reset">重置</button>
+      <small id="shown" aria-live="polite"></small>
+    </div>
+    <div class="scroll">
+      <table id="comparison" hidden>
+        <thead><tr>
+          <th class="rank">名次</th>
+          <th class="player">选手和版本</th>
+          <th class="metric">击杀<span>修前 → 修后</span></th>
+          <th class="metric">超时次数<span>修前 → 修后</span></th>
+          <th class="metric">异常停机数<span>修前 → 修后</span></th>
+          <th class="openPair">详情</th>
+        </tr></thead>
+        <tbody id="comparisonBody"></tbody>
+      </table>
+      <table id="ranking">
+        <thead><tr>
+          <th class="rank">名次</th><th class="player">选手和版本</th>
+          <th data-sort="kills" class="total"><button>总击杀</button></th>
+          <th data-sort="caldera" class="split caldera"><button>火山口</button></th>
+          <th data-sort="rim" class="split rim"><button>环火台</button></th>
+          <th class="average">场均</th>
+          <th data-sort="best" class="peak"><button>单局最高</button></th>
+          <th data-sort="wins" class="wins"><button>胜局</button></th>
+          <th data-sort="rate" class="rate"><button>胜率</button></th>
+          <th data-sort="solo" class="fault"><button>选手超时</button></th>
+          <th data-sort="stopped" class="retired"><button>选手停机</button></th>
+          <th data-sort="enemy" class="fault"><button>豆包超时</button></th>
+          <th data-sort="enemyStopped" class="retired"><button>豆包停机</button></th>
+          <th class="play">代表局回放</th>
+        </tr></thead>
+        <tbody id="body"></tbody>
+      </table>
+    </div>
+    <div id="empty" hidden>没有符合条件的选手。请调整筛选条件或点击重置。</div>
+  </section>
+  <footer><span>同分并列，按击杀数确定名次。筛选或调整显示顺序不改变名次。</span><span>点击选手查看分项。回放编号 38 和 62 表示对手人数。</span></footer>
+</main>
+<dialog id="details" aria-labelledby="title">
+  <form method="dialog"><button aria-label="关闭">×</button></form>
+  <h2 id="title"></h2>
+  <div id="inside"></div>
+</dialog>
+<template id="description">
+  <p>两张地图都由一名选手迎战豆包队。第 11 集的个人版与第 12 集的团队版按不同程序参赛。团队版也独自上场。只有参赛选手加了限时补丁，对手使用作者原版豆包。</p>
+  <h3>如何排名</h3>
+  <p>双图总榜累加两图裁判归给选手的击杀。分图榜只看该图。同分并列，例如两人并列第一，下一人排第三。胜场、超时和停机都不改变击杀名次。</p>
+  <p>飞镖、挥砍和踢人落坑都按裁判归属计分。豆包队的友伤和无人获分的跌落单列。场均击杀与胜率以所选赛场的全部对局为分母。</p>
+  <h3>怎么看故障</h3>
+  <p>超时按裁判记录的次数累计。故障局按该方出现过故障的对局数累计。停机按异常退出的程序数累计。豆包队每局有多份程序，同局会出现多次超时或停机。</p>
+  <p>选手的限时保护由程序自行记录，仅在已收到计时日志的对局中统计。触发保护不增加裁判的超时数。</p>
+    <section class="controlHelp" hidden>
+      <h3>如何比较修前与修后</h3>
+      <p>对照组使用修前的单人选手，正赛使用修后的同一份程序。两组均对阵作者原版豆包，使用相同地图、种子与换边安排。对照组不参加排名。对照样例优先展示修前超时最多的对局。</p>
+    </section>
+</template>
+<script>
+"use strict";
+const board=/* DATA */;
+/* JS */
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+--- published/11_mimo.cpp
++++ patched/11_mimo.cpp
+@@ -496,6 +496,7 @@
+             c.score = sc;
+         };
+         for (int i = 0; i <= 32; ++i) {
++            if (i && league::expired(3600)) break;
+             Cand c;
+             if (i < 32) unit_dir(i * 1125, c.mx, c.my);
+             else { c.mx = 0; c.my = 0; }
+@@ -508,6 +509,7 @@
+         bool dash_ok = (me.st == S_FREE && me.cd == 0 && !recall_lock);
+         if (dash_ok) {
+             for (int i = 0; i < 8; ++i) {
++                if (league::expired(4000)) break;
+                 Cand c;
+                 unit_dir(i * 4500, c.mx, c.my);
+                 c.mode = 1;
+@@ -599,7 +601,7 @@
+             me_trace(o, me.x, me.y, me.vx, me.vy, a.mx, a.my, 0, 50, mtr);
+             const i64 rx = mtr.x[2], ry = mtr.y[2];
+             i64 best_sc = 0, bax = 0, bay = 0;
+-            for (int i = 0; i < ne; ++i) {
++            for (int i = 0; i < ne && !league::expired(4600); ++i) {
+                 if (!o.p[eidx[i]].vis) continue;
+                 const i64 d = ilen(g.p[eidx[i]].x - rx, g.p[eidx[i]].y - ry);
+                 if (d > 7100 || d < 800) continue;

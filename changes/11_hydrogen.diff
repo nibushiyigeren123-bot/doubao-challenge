@@ -1,0 +1,42 @@
+--- published/11_hydrogen.cpp
++++ patched/11_hydrogen.cpp
+@@ -1260,6 +1260,7 @@
+         i64 near_dart_pen = 0;
+ 
+         for (int s = 0; s < H; ++s) {
++            if (::league::expired()) return std::numeric_limits<i64>::min();
+             if (g.over || !g.p[seat].alive) break;
+             const int ph = mk.phase_for_t(g.cf, g.M(), g.t);
+             if (g.live_fallen != ph) {
+@@ -1369,7 +1370,7 @@
+     }
+ 
+     Action decide(const Obs& o) {
+-        const i64 cpu_start = thread_cpu_100ns();
++
+         const GameInfo& gi = info();
+         const Config& cf = gi.cfg;
+         const int seat = o.seat;
+@@ -1776,18 +1777,18 @@
+         const bool use_two_models = (cf.mode != M_TEAM);
+ 
+         for (size_t idx = 0; idx < cands.size(); ++idx) {
+-            if (idx >= 8) {
+-                const i64 cpu_now = thread_cpu_100ns();
+-                if (cpu_start >= 0 && cpu_now >= 0 && (cpu_now - cpu_start) >= CPU_BUDGET_100NS) break;
+-            }
++            if (::league::expired()) break;
+             const Cand& c = cands[idx];
+             const i64 s1 = rollout_candidate(gi, g_now, c, H, 1, ghosts);
++            if (s1 == std::numeric_limits<i64>::min()) break;
+             i64 tot = s1;
+             if (use_two_models && s1 > -5000000LL) {
+                 const i64 s2 = rollout_candidate(gi, g_now, c, H, 2, ghosts);
++                if (s2 == std::numeric_limits<i64>::min()) break;
+                 tot = (s1 * 2 + s2 * 2 + imin(s1, s2)) / 5;
+                 if (c.tag == 1 && s2 > 200000LL) {
+                     const i64 s3 = rollout_candidate(gi, g_now, c, H, 3, ghosts);
++                    if (s3 == std::numeric_limits<i64>::min()) break;
+                     if (s3 > 200000LL) tot += imin(s3 / 5, 1200000LL);
+                 }
+             }

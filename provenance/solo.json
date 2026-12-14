@@ -1,0 +1,80 @@
+[
+  {
+    "path": "boomerang/bots/claude-fable-5.2/player.cpp",
+    "sha": "ecc6da878edba4d6be644af11b936c2776a10f36",
+    "type": "blob",
+    "size": 38904
+  },
+  {
+    "path": "boomerang/bots/claude-opus-5.5/player.cpp",
+    "sha": "d5bfa9c07df9ff6b4908b84a0524acdba5323f34",
+    "type": "blob",
+    "size": 60389
+  },
+  {
+    "path": "boomerang/bots/deepseek-v4.1-flash/player.cpp",
+    "sha": "c866293dd492d14520ed5238ce6ba67fe2dead59",
+    "type": "blob",
+    "size": 24637
+  },
+  {
+    "path": "boomerang/bots/doubao-seed-evolving/player.cpp",
+    "sha": "5556db7dd0588e69a679dfb9080d6e9d16aea6db",
+    "type": "blob",
+    "size": 32611
+  },
+  {
+    "path": "boomerang/bots/gemini-4-carbon/player.cpp",
+    "sha": "7cabf2208ff0541cf19e1c88a3a801eb88ed953b",
+    "type": "blob",
+    "size": 98149
+  },
+  {
+    "path": "boomerang/bots/gemini-4-hydrogen/player.cpp",
+    "sha": "9c55683f476f92d20c1d519d902576381e23817a",
+    "type": "blob",
+    "size": 82257
+  },
+  {
+    "path": "boomerang/bots/glm-5.3/player.cpp",
+    "sha": "29b18f52ff3fb6933d18c6bfb396c8e7d54ebd90",
+    "type": "blob",
+    "size": 39266
+  },
+  {
+    "path": "boomerang/bots/gpt-6.2-astra/player.cpp",
+    "sha": "bebd68c9f5c497e8d7683988eaa8ceb3aeab8597",
+    "type": "blob",
+    "size": 80372
+  },
+  {
+    "path": "boomerang/bots/gpt-6.2-sol/player.cpp",
+    "sha": "e835a8d7d4a47d41829a0f507aa2f49b9a4766dd",
+    "type": "blob",
+    "size": 91604
+  },
+  {
+    "path": "boomerang/bots/grok-4.7/player.cpp",
+    "sha": "9ca08adfc4a48d17050c1c9409bd79742dbcfc82",
+    "type": "blob",
+    "size": 57115
+  },
+  {
+    "path": "boomerang/bots/kimi-k3.1-pro/player.cpp",
+    "sha": "6b51ba569db7f40ed7fffb96418d2efae3d50c4d",
+    "type": "blob",
+    "size": 15469
+  },
+  {
+    "path": "boomerang/bots/mimo-v2.6-pro/player.cpp",
+    "sha": "64a576de30a4e8d5f58c8eb7152c05e666577b23",
+    "type": "blob",
+    "size": 32384
+  },
+  {
+    "path": "boomerang/bots/qwen4-max/player.cpp",
+    "sha": "7dc9bc648eae2a58c0037097d0f8bced1811b7e1",
+    "type": "blob",
+    "size": 40028
+  }
+]

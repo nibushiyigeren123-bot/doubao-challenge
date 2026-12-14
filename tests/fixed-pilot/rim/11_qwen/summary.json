@@ -1,0 +1,52 @@
+{
+  "key": "11_qwen",
+  "map": "rim",
+  "clones": 62,
+  "games": 2,
+  "seed": 91,
+  "results": {
+    "wins": 0,
+    "draws": 0,
+    "losses": 2,
+    "clean_games": 0,
+    "clean_kills": 0,
+    "under20": 0,
+    "falls": 8,
+    "friendly": 0,
+    "alive": 116,
+    "steps": 564,
+    "best": 0,
+    "left": 0,
+    "right": 0,
+    "solo": {
+      "timeouts": 40,
+      "invalid": 0,
+      "faults_total": 42,
+      "kills": 0,
+      "k_fall": 0,
+      "k_dart": 0,
+      "k_slash": 0,
+      "retired": 2,
+      "peak_ms": 12.062,
+      "first_ms": 28.478,
+      "cpu_ms": 700.3679999999999,
+      "fault_games": 2
+    },
+    "enemy": {
+      "timeouts": 7,
+      "invalid": 0,
+      "faults_total": 7,
+      "kills": 2,
+      "k_fall": 0,
+      "k_dart": 2,
+      "k_slash": 0,
+      "retired": 0,
+      "peak_ms": 16.222,
+      "first_ms": 50.353,
+      "cpu_ms": 24501.41800000001,
+      "fault_games": 1
+    }
+  },
+  "solo": "fixture/solo",
+  "enemy": "fixture/doubao"
+}

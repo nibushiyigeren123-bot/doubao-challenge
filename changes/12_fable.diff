@@ -1,0 +1,103 @@
+--- published/12_fable.cpp
++++ patched/12_fable.cpp
+@@ -843,7 +843,7 @@
+     // 工作量上限之外再加一道墙上时钟保险（机器很忙时每步推演会变慢）
+     bool workUp(i64 cap) const {
+         if (double(simSteps) * double(nAct) > double(cap) * capK) return true;
+-        return elapsedMs() > 4.5;
++        return league::expired(4500);
+     }
+ 
+     double scorePlan(const Plan& pl, const Player& M0, int H) {
+@@ -856,6 +856,7 @@
+         for (int k : tg) {
+             if (ilen(gn.p[k].x - M0.x, gn.p[k].y - M0.y) > (N > 4 ? 4500 : 6500)) continue;
+             if (N > 4 && ++nAg > 2) break;
++            if (league::expired()) { aggrOnly = -1; return -1e100; }
+             aggrOnly = k;
+             rollout(gw[W_AGGR], pl, W_AGGR, H, ra, false);
+             if (ra.dead) s += wA * (amKing ? 2.0 : 1.0) * (-1000.0 + 20.0 * ra.deadStep);
+@@ -1027,6 +1028,7 @@
+                 Action acts[MAXP];
+                 for (int k : tg) { tpx[w][k][0] = g.p[k].x; tpy[w][k][0] = g.p[k].y; }
+                 for (int j = 1; j <= 15; ++j) {
++                    if (league::expired()) return out;
+                     for (int k = 0; k < N; ++k) acts[k] = (k == me) ? Action() : oppPolicy(g, k, w);
+                     g.over = false;
+                     g.step(acts);
+@@ -1053,11 +1055,11 @@
+                     Plan pl; pl.type = P_MELEE; pl.ax = ex; pl.ay = ey; pl.target = k;
+                     if (ex == 0 && ey == 0) { pl.ax = 1000; }
+                     setW(k);
+-                    double cov = 0, dead = 0, covKill = 0;
++                    bool cut = false; double cov = 0, dead = 0, covKill = 0;
+                     bool mk = false;
+                     for (int w = 0; w < 6; ++w) {
+                         Res r;
+-                        rollout(gw[w], pl, w, armed ? 3 : 15, r, false);
++                        if (league::expired()) { cut = true; break; } rollout(gw[w], pl, w, armed ? 3 : 15, r, false);
+                         const bool tk = r.tkill || (k == kingOp && r.khit);
+                         if (armed ? tk : (r.tstun || tk)) cov += ww[w];
+                         if (r.tkill) covKill += ww[w];
+@@ -1071,7 +1073,7 @@
+                         if (covKill >= 0.3) cov = 1.0 + covKill;
+                         else if (!(duel && !dashMove && cov >= 0.62)) cov = 0;
+                     }
+-                    if (cov > bestCov) { bestCov = cov; bestPl = pl; }
++                    if (cut) break; if (cov > bestCov) { bestCov = cov; bestPl = pl; }
+                 }
+                 const double thr = dashMove ? (armed ? 0.45 : 0.62) : 0.5;
+                 if (bestCov >= thr) {
+@@ -1135,10 +1137,10 @@
+                         }
+                         if (workUp(9000)) break;
+                         const int H = std::min(18, nhit[ai] + 5);
+-                        double cov = 0; bool deadC = false;
++                        bool cut = false; double cov = 0; bool deadC = false;
+                         for (int w = 0; w < 6; ++w) {
+                             Res r;
+-                            rollout(gw[w], pl, w, H, r, false);
++                            if (league::expired()) { cut = true; break; } rollout(gw[w], pl, w, H, r, false);
+                             const bool kh = k == kingOp && r.khit;
+                             if (r.kills > 0 || kh) cov += ww[w] * ((r.tkill || kh) ? 1.0 : 0.8);
+                             if (r.mateKills > 0 || r.kingHurt) cov -= 1.0;
+@@ -1146,7 +1148,7 @@
+                         }
+                         if (deadC) cov -= 0.35;
+                         if (k == focusSeat) cov *= 1.25;
+-                        if (cov > bestCov) { bestCov = cov; bestPl = pl; }
++                        if (cut) break; if (cov > bestCov) { bestCov = cov; bestPl = pl; }
+                     }
+                 }
+                 const double thr = (allUnarmed ? 0.33 : 0.45) * kThr;
+@@ -1174,16 +1176,16 @@
+                             if (cell_of_point(cf, info().M(), lx, ly, T + 10) == C_PIT) continue;
+                         }
+                         Plan pl; pl.type = P_DASHMELEE; pl.ax = ex; pl.ay = ey; pl.n = n; pl.target = k;
+-                        double cov = 0; bool bad = false;
++                        bool cut = false; double cov = 0; bool bad = false;
+                         for (int w = 0; w < 6; ++w) {
+                             Res r;
+-                            rollout(gw[w], pl, w, 5 + n, r, false);
++                            if (league::expired()) { cut = true; break; } rollout(gw[w], pl, w, 5 + n, r, false);
+                             if (r.mateKills > 0 || r.kingHurt) bad = true;
+                             if (r.dead) { if (w == W_CONT) bad = true; continue; }
+                             if (r.tkill || (k == kingOp && r.khit)) cov += ww[w];
+                         }
+                         if (bad) continue;
+-                        if (cov > bestCov) { bestCov = cov; bestPl = pl; }
++                        if (cut) break; if (cov > bestCov) { bestCov = cov; bestPl = pl; }
+                     }
+                 }
+                 if (bestCov >= 0.62) {
+@@ -1214,8 +1216,8 @@
+         if (!threat) holdLeft = 0;
+         const bool haveHold = threat && (holdX || holdY);
+         auto consider = [&](const Plan& pl, double bonus) {
+-            if (++nEval > 13 && workUp(9500)) return;
+-            if (nEval > 4 && elapsedMs() > 6.0) return;
++            if (league::expired() || (++nEval > 13 && workUp(9500))) return;
++            
+             double s = scorePlan(pl, M0, H) + bonus + rnd() * 3.0;
+             if (threat && pl.type == P_MOVE) {
+                 if (!pl.mx && !pl.my) s -= HOLD_B * 0.7;

@@ -1,0 +1,38 @@
+--- published/11_glm.cpp
++++ patched/11_glm.cpp
+@@ -167,9 +167,7 @@
+         return ilen(px - qx, py - qy);
+     }
+     bool time_up(i64 budget) const {
+-        const i64 now = thread_cpu_100ns();
+-        if (cpu0 < 0 || now < 0) return false;
+-        return now - cpu0 >= budget;
++        return league::expired(int(imin(4600, budget / 10)));
+     }
+     void record(const Obs& o, const Action& a) {
+         const int t = (int)o.t;
+@@ -405,6 +403,7 @@
+         i64 sc = 0;
+         Player snaps[40];  // snaps[s] = 我在第 t+s 步开始时的状态
+         for (int s = 0; s < c.horizon && s < 40; ++s) {
++            if (league::expired()) return -(1LL << 62);
+             Action mine;
+             if (s == 0) {
+                 mine = c.a0;
+@@ -565,6 +564,7 @@
+                 dmap[k].clear();
+                 continue;
+             }
++            if (league::expired(1600)) { dmap[k].clear(); continue; }
+             dmap[k] = grid_dist(gi, cell_index(g.p[k].x), cell_index(g.p[k].y), t);
+         }
+ 
+@@ -898,7 +898,7 @@
+         int bi = -1;
+         const i64 budget = heavy ? 52000 : 62000;
+         for (size_t i = 0; i < cands.size(); ++i) {
+-            if ((int)i > 3 && time_up(budget)) break;
++            if (time_up(budget)) break;
+             const i64 sc = rollout(g0, g, cands[i], seat, t);
+             if (sc > best) {
+                 best = sc;

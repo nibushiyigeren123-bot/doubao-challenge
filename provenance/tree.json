@@ -1,0 +1,260 @@
+[
+  {
+    "path": "LICENSE",
+    "sha": "34d197c830cf4dbd1acd3a2a0b7f846367977b05",
+    "type": "blob",
+    "size": 1083
+  },
+  {
+    "path": "boomerang-team/bots/claude-fable-5.2/player.cpp",
+    "sha": "3037673f86364c123c42d3180a466b7bcbe2eb6f",
+    "type": "blob",
+    "size": 65017
+  },
+  {
+    "path": "boomerang-team/bots/claude-opus-5.5/player.cpp",
+    "sha": "eea3ded7be5ff83dc54dd2af55e923a51b72e32e",
+    "type": "blob",
+    "size": 118227
+  },
+  {
+    "path": "boomerang-team/bots/deepseek-v4.1-flash/player.cpp",
+    "sha": "86380a70ff116dc384661bf9f00f5a2cd2d3aaa9",
+    "type": "blob",
+    "size": 58848
+  },
+  {
+    "path": "boomerang-team/bots/gemini-4-carbon/player.cpp",
+    "sha": "a75650fd546df30ba00131247fa5f1b8bfdd6c36",
+    "type": "blob",
+    "size": 170341
+  },
+  {
+    "path": "boomerang-team/bots/gemini-4-hydrogen/player.cpp",
+    "sha": "a819fd79f25214a5c923597fb7412db22323f144",
+    "type": "blob",
+    "size": 145105
+  },
+  {
+    "path": "boomerang-team/bots/glm-5.3/player.cpp",
+    "sha": "c8b26443a20d68888cb82336218a9186adb4268d",
+    "type": "blob",
+    "size": 70871
+  },
+  {
+    "path": "boomerang-team/bots/glm-5.3/交卷.cpp",
+    "sha": "8b19b0a6de99e7171c57599c91eaa0193d1e0170",
+    "type": "blob",
+    "size": 70500
+  },
+  {
+    "path": "boomerang-team/bots/gpt-6.2-astra/player.cpp",
+    "sha": "2b2c02279527584e14d58e0db3c4bce429e79ba3",
+    "type": "blob",
+    "size": 170445
+  },
+  {
+    "path": "boomerang-team/bots/gpt-6.2-astra/交卷.cpp",
+    "sha": "ce324b7b3465b5ed73eb48356f05a8bc739ec9ac",
+    "type": "blob",
+    "size": 169425
+  },
+  {
+    "path": "boomerang-team/bots/gpt-6.2-sol/player.cpp",
+    "sha": "dcd192becf04be2bdc95f1f92c204cbe953f1ec1",
+    "type": "blob",
+    "size": 135380
+  },
+  {
+    "path": "boomerang-team/bots/grok-4.7/player.cpp",
+    "sha": "500c4b19e414500b53322471cfc5ed9260341e01",
+    "type": "blob",
+    "size": 100398
+  },
+  {
+    "path": "boomerang-team/bots/kimi-k3.1-pro/player.cpp",
+    "sha": "2e48dcc214e433ce30a2687d9550e770f6808d9d",
+    "type": "blob",
+    "size": 32355
+  },
+  {
+    "path": "boomerang-team/build_engine.py",
+    "sha": "2b3836b3d14efefdd2664f6f8bc828aa49d52030",
+    "type": "blob",
+    "size": 4337
+  },
+  {
+    "path": "boomerang-team/clone-bots/claude-fable-5.2/player.cpp",
+    "sha": "8f2c02b0f7066115dd09850259316ec28fc2e795",
+    "type": "blob",
+    "size": 324
+  },
+  {
+    "path": "boomerang-team/clone-bots/claude-fable-5.2/prepare.py",
+    "sha": "f000294888e47097f6d56022cfca30f728a72428",
+    "type": "blob",
+    "size": 1405
+  },
+  {
+    "path": "boomerang-team/clone-bots/claude-opus-5.5/player.cpp",
+    "sha": "f4acf36b6458144f204000cd1fa8141dd5ebc6d4",
+    "type": "blob",
+    "size": 660
+  },
+  {
+    "path": "boomerang-team/clone-bots/deepseek-v4.1-flash/player.cpp",
+    "sha": "b34099729af098f79f7fe0df18879ee526f1c8f7",
+    "type": "blob",
+    "size": 390
+  },
+  {
+    "path": "boomerang-team/clone-bots/deepseek-v4.1-flash/prepare.py",
+    "sha": "d188ad3a20a91948dda999ca8c4d2c7cb7bd3214",
+    "type": "blob",
+    "size": 1869
+  },
+  {
+    "path": "boomerang-team/clone-bots/doubao-seed-evolving/player.cpp",
+    "sha": "0ad3b3f3fa50e1089271d7c4845eb62017104766",
+    "type": "blob",
+    "size": 462
+  },
+  {
+    "path": "boomerang-team/clone-bots/fable_radio.hpp",
+    "sha": "4cfcf5bdd3770496be242312452c1e604b396fba",
+    "type": "blob",
+    "size": 4672
+  },
+  {
+    "path": "boomerang-team/clone-bots/gemini-4-carbon/player.cpp",
+    "sha": "9e12c904bdff3d224e6dfafc877f5b2f181c00c4",
+    "type": "blob",
+    "size": 1194
+  },
+  {
+    "path": "boomerang-team/clone-bots/gemini-4-hydrogen/player.cpp",
+    "sha": "4f15a333be079e035c8f409e5b08d52f5cf9d8b1",
+    "type": "blob",
+    "size": 335
+  },
+  {
+    "path": "boomerang-team/clone-bots/gemini-4-hydrogen/prepare.py",
+    "sha": "30533db1f189b89b42e4bf2c4b9860ff01ed5f81",
+    "type": "blob",
+    "size": 1729
+  },
+  {
+    "path": "boomerang-team/clone-bots/glm-5.3/player.cpp",
+    "sha": "be5d3ed2df0ee2322a9759fc5d1c2acf14f3e512",
+    "type": "blob",
+    "size": 304
+  },
+  {
+    "path": "boomerang-team/clone-bots/glm-5.3/prepare.py",
+    "sha": "23324c04339b70d5a0712bf7b9930cc2ea8995f0",
+    "type": "blob",
+    "size": 1365
+  },
+  {
+    "path": "boomerang-team/clone-bots/gpt-6.2-sol/player.cpp",
+    "sha": "3f4148529c0531be646f135c58d00a1e07c027f6",
+    "type": "blob",
+    "size": 1257
+  },
+  {
+    "path": "boomerang-team/clone-bots/grok-4.7/player.cpp",
+    "sha": "4d324c06b1386c76be5ea1de32542b38deb93df5",
+    "type": "blob",
+    "size": 316
+  },
+  {
+    "path": "boomerang-team/clone-bots/grok-4.7/prepare.py",
+    "sha": "1377681bfea274629f111fdabcc3ed45315b32c7",
+    "type": "blob",
+    "size": 1162
+  },
+  {
+    "path": "boomerang-team/clone-bots/kimi-k3.1-pro/player.cpp",
+    "sha": "2b58e93eefd7fe500be6d773504696b4c913b26b",
+    "type": "blob",
+    "size": 367
+  },
+  {
+    "path": "boomerang-team/clone-bots/kimi-k3.1-pro/prepare.py",
+    "sha": "deeddf2eea63f2b00a7db271465a33cd1c8b5413",
+    "type": "blob",
+    "size": 1417
+  },
+  {
+    "path": "boomerang-team/clone-bots/mimo-v2.6-pro/player.cpp",
+    "sha": "399905450ca5451d1fafc30630a2ba072ee60b09",
+    "type": "blob",
+    "size": 258
+  },
+  {
+    "path": "boomerang-team/clone-bots/mimo-v2.6-pro/prepare.py",
+    "sha": "f9601e6cc1359bf492179b44a7e8ed03378fde38",
+    "type": "blob",
+    "size": 1016
+  },
+  {
+    "path": "boomerang-team/clone-bots/qwen4-max/player.cpp",
+    "sha": "55b02817c26713d20da3db98556f180877db7a7f",
+    "type": "blob",
+    "size": 493
+  },
+  {
+    "path": "boomerang-team/clone_challenge.py",
+    "sha": "22fad0af02df6a10faea33b8d65d8bef7f8fcc3d",
+    "type": "blob",
+    "size": 10186
+  },
+  {
+    "path": "boomerang-team/engine/arena.cpp",
+    "sha": "151c5b492806bb73e3fbcba923aa5777b9391cd2",
+    "type": "blob",
+    "size": 89135
+  },
+  {
+    "path": "boomerang-team/engine/json.hpp",
+    "sha": "f37497dbff8c12527492729b03e0d4371b3366d6",
+    "type": "blob",
+    "size": 8618
+  },
+  {
+    "path": "boomerang-team/engine/接口说明.md",
+    "sha": "61c60b8cc362b82cbc24a6be2253d0fe1aa7411e",
+    "type": "blob",
+    "size": 14118
+  },
+  {
+    "path": "boomerang-team/results/克隆挑战/逐档统计.csv",
+    "sha": "42b1ac3d6821a7d33b72d65b44535a8787c1d97d",
+    "type": "blob",
+    "size": 44525
+  },
+  {
+    "path": "boomerang-team/workspace/RULES.md",
+    "sha": "b6e8015bd37653575ba1f17fe68f7ac06a2069cf",
+    "type": "blob",
+    "size": 68446
+  },
+  {
+    "path": "boomerang-team/workspace/dart.hpp",
+    "sha": "a3db432a1c7c842923adad076f2967d3ace6e189",
+    "type": "blob",
+    "size": 138438
+  },
+  {
+    "path": "boomerang-team/workspace/maps/caldera.txt",
+    "sha": "5feb714c67b49164827fc92d13831f856781f5e6",
+    "type": "blob",
+    "size": 5142
+  },
+  {
+    "path": "boomerang-team/workspace/回放格式.md",
+    "sha": "4446f0dbf84143d797a48d8d1c39a95e460be846",
+    "type": "blob",
+    "size": 18000
+  }
+]

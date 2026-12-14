@@ -1,0 +1,73 @@
+--- published/11_carbon.cpp
++++ patched/11_carbon.cpp
+@@ -767,6 +767,7 @@
+ 
+         Game g_sim = g_now;
+         for (int st = 0; st < int(cf.throw_pre); ++st) {
++            if (::league::expired()) return -1e9;
+             g_sim.live = mi.LM_ptr(cf, gi.M(), g_sim.t);
+             g_sim.live_fallen = mi.fallen_idx(cf, gi.M(), g_sim.t);
+             Action acts[MAXP];
+@@ -1288,6 +1289,7 @@
+         ++path_len;
+ 
+         for (int s = 0; s < horizon; ++s) {
++            if (::league::expired()) return false;
+             g_out.live = mi.LM_ptr(gi.cfg, gi.M(), g_out.t);
+             g_out.live_fallen = mi.fallen_idx(gi.cfg, gi.M(), g_out.t);
+             Action acts[MAXP];
+@@ -1340,11 +1342,8 @@
+     }
+ 
+     Action decide(const Obs& o) {
+-        const i64 cpu_start = thread_cpu_100ns();
+-        auto out_of_time = [&](i64 budget_100ns) {
+-            if (cpu_start < 0) return false;
+-            const i64 now = thread_cpu_100ns();
+-            return now >= 0 && (now - cpu_start >= budget_100ns);
++        auto out_of_time = [](i64 budget_100ns) {
++            return ::league::expired(int(imin(4600LL, budget_100ns / 10)));
+         };
+ 
+         const GameInfo& gi = info();
+@@ -1528,6 +1527,7 @@
+                 const bool my_boomerang_close = ((md.st == D_BACK || md.st == D_CALL) &&
+                                                  ilen(md.x - me.x, md.y - me.y) <= 4200);
+                 for (int i = 1; i < gi.n; ++i) {
++                    if (::league::expired()) break;
+                     const int k = (o.seat + i) % gi.n;
+                     if (is_mate(gi, k) || !g_now.p[k].alive || g_now.p[k].unknown) continue;
+                     const i64 d = ilen(g_now.p[k].x - me.x, g_now.p[k].y - me.y);
+@@ -1632,6 +1632,7 @@
+ 
+         const int n_move_cands = (me.st == S_RECALL) ? 16 : 17;
+         for (int i = 0; i < n_move_cands; ++i) {
++            if (::league::expired()) break;
+             Action cand;
+             if (i < 16) {
+                 cand.mx = dirs[i].x;
+@@ -1667,6 +1668,7 @@
+             const bool my_boomerang_close = ((md.st == D_BACK || md.st == D_CALL) &&
+                                              ilen(md.x - me.x, md.y - me.y) <= 3800);
+             for (int i = 1; i < gi.n; ++i) {
++                if (::league::expired()) break;
+                 const int k = (o.seat + i) % gi.n;
+                 if (is_mate(gi, k) || !g_now.p[k].alive || g_now.p[k].unknown) continue;
+                 const i64 d = ilen(g_now.p[k].x - me.x, g_now.p[k].y - me.y);
+@@ -1735,7 +1737,7 @@
+             }
+ 
+             // 2. Emergency Parry (or >5.3m safe disarm parry)
+-            if (md.st == D_HAND && cf.block) {
++            if (md.st == D_HAND && cf.block && !::league::expired()) {
+                 Game g1 = g_now;
+                 Action a_idle[MAXP];
+                 for (int k = 0; k < gi.n; ++k) {
+@@ -1744,6 +1746,7 @@
+                 g1.step(a_idle);
+                 if (g1.p[o.seat].alive) {
+                     for (int j = 0; j < gi.n; ++j) {
++                        if (::league::expired()) break;
+                         if (j == o.seat || !dart_flying(g1.d[j].st)) continue;
+                         const i64 dj = ilen(g1.d[j].x - g1.p[o.seat].x, g1.d[j].y - g1.p[o.seat].y);
+                         if (dj > cf.slash_reach) continue;

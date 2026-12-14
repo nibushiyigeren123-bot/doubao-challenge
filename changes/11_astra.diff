@@ -1,0 +1,132 @@
+--- published/11_astra.cpp
++++ patched/11_astra.cpp
+@@ -238,7 +238,7 @@
+         for(int k=0;k<n;++k) {
+             last[k].x=gi->spx[k]; last[k].y=gi->spy[k]; lastSeen[k]=0;
+         }
+-        threats.reserve(140);
++        threats.reserve(140+10*n); rushes.reserve(12*n);
+     }
+     void makeTerrain(int f) {
+         Terrain& z=terrain[f];
+@@ -1011,7 +1011,7 @@
+         }
+         return sum;
+     }
+-    Shot aimShot(Vec origin) const {
++    Shot aimShot(Vec origin,int deadline=3100) const {
+         Shot result;
+         for(int k=0;k<n;++k) {
+             const Person& e=people[k];
+@@ -1048,6 +1048,7 @@
+                 add(at);
+             }
+             for(int i=0;i<count;++i) {
++                if(league::expired(deadline)) return result;
+                 Vec aim=dirs[i],end=origin+aim*double(c->range);
+                 i64 hx,hy;
+                 double cutoff=c->range;
+@@ -1318,6 +1319,7 @@
+         }
+         double speculative=0;
+         array<double,MAXP> maxKnown{},meanKnown{},blockReward{};
++        if(league::expired()) return -1e20;
+         for(const Threat& h:threats) {
+             double worst=0;
+             for(int j=0;j<HORIZON;++j) {
+@@ -1368,6 +1370,7 @@
+         for(int k=0;k<n;++k) value+=blockReward[k]-0.48*maxKnown[k]-0.52*meanKnown[k];
+         value-=speculative;
+         array<double,MAXP> rushRisk{};
++        if(league::expired()) return -1e20;
+         for(const Rush& x:rushes) {
+             Vec d=path.p[x.time+1]-x.center;
+             if(d.sq()>(c->slash_reach+450)*(c->slash_reach+450)) continue;
+@@ -1448,19 +1451,22 @@
+         here=pos(o.me()); history[now%HIST].me=o.me(); history[now%HIST].dart=o.my_dart();
+         Action result;
+         if(!o.me().alive) return result;
+-        const auto started=std::chrono::steady_clock::now();
+-        const i64 cpuStart=thread_cpu_100ns();
++        auto outOfTime=[&]() {
++            result.mx=ir(previousMove.x*1000); result.my=ir(previousMove.y*1000);
++            history[now%HIST].action=result; return result;
++        };
+         trackPeople();
++        if(league::expired(3950)) return outOfTime();
+         contactObservation();
+         threats.clear(); rushes.clear();
+         for(int k=0;k<n;++k) if(k!=seat) {
+             bool multi=people[k].active && (obs->d[k].st==D_BACK || obs->d[k].st==D_CALL || obs->d[k].st==D_RISE
+                 || (obs->d[k].st==D_OUT && obs->d[k].left<4000));
+-            if(multi) {
++            if(multi && !league::expired(1900)) {
+                 knownDart(k,0,0.37); knownDart(k,1,0.20); knownDart(k,2,0.16);
+                 knownDart(k,3,0.095); knownDart(k,4,0.095); knownDart(k,5,0.08);
+             } else knownDart(k,0,1);
+-            if(people[k].active) { imagined(k); prepareRush(k); crossfire(k); }
++            if(people[k].active) { if(!league::expired(2150)) imagined(k); prepareRush(k); crossfire(k); }
+         }
+         recovery=1;
+         if(o.my_dart().st==D_GROUND || o.my_dart().st==D_RISE) {
+@@ -1472,7 +1478,9 @@
+             }
+             if(pit(item,now+3)) recovery*=0.62;
+         }
++        if(league::expired(3950)) return outOfTime();
+         updateStrategy();
++        if(league::expired(4250)) return outOfTime();
+         pressure=0;
+         if(focus>=0 && o.my_dart().st==D_HAND) {
+             const Person& target=people[focus];
+@@ -1493,22 +1501,18 @@
+                 i64 speed=j<c->throw_pre ? 0 : imax(c->dart_vmin,c->dart_v-(j-c->throw_pre)*c->dart_dec);
+                 flight[j+1]=std::min(double(c->range),flight[j]+speed);
+             }
+-            for(int k=0;k<n;++k) if(people[k].active && people[k].dist<c->range+3500) prepareEvasion(k);
+-            shot=aimShot(here+vel(o.me())*(c->throw_move*0.01*c->throw_pre));
++            bool readyToAim=true;
++            for(int k=0;k<n;++k) if(people[k].active && people[k].dist<c->range+3500) {
++                if(league::expired(2850)) { readyToAim=false; break; }
++                prepareEvasion(k);
++            }
++            if(readyToAim) shot=aimShot(here+vel(o.me())*(c->throw_move*0.01*c->throw_pre));
+         }
+         array<Route,5> beam{};
+-        int evaluated=0;
+         bool budgetSpent=false;
+         auto consider=[&](Vec move,int action=A_NONE,Vec aim=Vec{},int follow=-1,int parry=-1,int turn=-1,Vec after=Vec{}) {
+             if(budgetSpent) return;
+-            if(++evaluated%12==0 && cpuStart>=0) {
+-                i64 used=thread_cpu_100ns()-cpuStart;
+-                // Some systems report thread time in coarse ticks. A single thread cannot
+-                // spend six milliseconds of CPU in less than five milliseconds of real time.
+-                if(used>=62000 && std::chrono::steady_clock::now()-started>=std::chrono::milliseconds(5)) {
+-                    budgetSpent=true; return;
+-                }
+-            }
++            if(league::expired()) { budgetSpent=true; return; }
+             Route r{move,aim,action};
+             r.follow=follow; r.parry=parry; r.turn=turn; r.after=after;
+             r.value=evaluate(r,shot);
+@@ -1543,7 +1547,7 @@
+                 if(shot.target>=0) consider(d,A_THROW,shot.dir);
+             }
+         }
+-        for(size_t i=0;i<dirs.size();++i) {
++        for(size_t i=0;i<dirs.size() && !budgetSpent;++i) {
+             Vec d=dirs[i];
+             if(canMove || !i || (cancel && i%2==0)) consider(d);
+             if(free && focus>=0 && nearest<(armed?4700:3200) && n<=4 && i) {
+@@ -1608,9 +1612,10 @@
+         }
+         if(best.action==A_THROW && !budgetSpent) {
+             Vec release=routePath(best).p[c->throw_pre];
+-            Shot corrected=aimShot(release);
++            Shot corrected=aimShot(release,4600);
+             if(corrected.target>=0) best.aim=corrected.dir;
+         }
++        if(best.value<-1e19) return outOfTime();
+         if(best.action!=A_RECALL) { result.mx=ir(best.move.x*1000); result.my=ir(best.move.y*1000); }
+         result.ax=ir(best.aim.x*1000); result.ay=ir(best.aim.y*1000); result.act=best.action;
+         previousMove=best.move;
